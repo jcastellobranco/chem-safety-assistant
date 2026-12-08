@@ -2,7 +2,10 @@
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import expect
+
+# Browser tests are opt-in (pip install -e '.[e2e]'); skip, rather than fail, where Playwright is absent.
+pytest.importorskip("playwright.sync_api")
+from playwright.sync_api import expect  # noqa: E402
 
 ROOT = Path(__file__).parent.parent.parent
 pytestmark = pytest.mark.e2e
