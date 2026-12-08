@@ -30,6 +30,8 @@ RULES = {
     frozenset({"corrosive", "oxidizer"}): ("caution", "Some corrosive oxidizing acids react violently with other corrosives; check SDS section 10."),
     frozenset({"corrosive"}): ("caution", "GHS does not separate acids from bases; never store acids and bases together."),
 }
+VERDICT_HEADINGS = {"separate": "Store separately", "caution": "Store apart with caution",
+                    "no_ghs_conflict": "No conflict found in GHS codes"}
 RANK = {"separate": 2, "caution": 1, "no_ghs_conflict": 0}
 DISCLAIMER = ("Screening from GHS codes only. Confirm with SDS sections 7 and 10 and with "
               "CAMEO Chemicals (https://cameochemicals.noaa.gov) before storing.")

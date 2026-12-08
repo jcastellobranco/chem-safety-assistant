@@ -10,7 +10,7 @@ import json
 import re
 from dataclasses import dataclass, field
 
-from .compat import screen
+from .compat import VERDICT_HEADINGS, screen
 from .llm import ChatClient, LLMError
 from .records import CODE, HazardRecord
 
@@ -33,6 +33,20 @@ INTENTS = [
     ("precautions", re.compile(r"(?i)\b(precaution|precautionary|p-codes?|ppe|protect|precau)")),
     ("hazards", re.compile(r"(?i)\b(hazard|hazards|danger|dangers|risk|risks|h-codes?|perigo|risco)")),
 ]
+UNCLASSIFIED = "Not classified as hazardous under GHS by this source"
+
+
+def aliases_for(record: HazardRecord) -> set[str]:
+    """Every name a question may use for this record: its name, synonyms and everyday names."""
+    common = {alias for alias, target in COMMON_NAMES.items() if target == record.name}
+    return {alias.lower() for alias in {record.name, *record.synonyms, *common} if len(alias) >= 3}
+
+
+def notified(record: HazardRecord) -> bool:
+    """True when the classification is ECHA notifications reported with notifier shares."""
+    return "ECHA" in record.source_name and any("%)" in h.text for h in record.hazard_statements)
+
+
 # How a storage answer reads: told to keep the pair apart, or told there is no conflict.
 DO_NOT_STORE = r"|(should|must|can) ?not be stored together|never stor\w*|do not store|don't store"
 NO_CONFLICT = re.compile(r"(?i)\bno (ghs )?conflict|\bcan be stored together|\bare compatible\b")
@@ -70,14 +84,7 @@ class Assistant:
     def __init__(self, records: list[HazardRecord], llm: ChatClient | None = None):
         self.records = records
         self.llm = llm
-        names = []
-        common = {}
-        for alias, target in COMMON_NAMES.items():
-            common.setdefault(target, set()).add(alias)
-        for record in records:
-            for alias in {record.name, *record.synonyms, *common.get(record.name, ())}:
-                if len(alias) >= 3:
-                    names.append((alias.lower(), record))
+        names = [(alias, record) for record in records for alias in aliases_for(record)]
         # Longest aliases first so "sodium hypochlorite" wins over "sodium".
         self.aliases = sorted(names, key=lambda item: -len(item[0]))
 
@@ -140,8 +147,7 @@ class Assistant:
         if intent == "compatibility":
             a, b = records[0], records[1]
             result = screen(a, b)
-            verdict = {"separate": "Store separately", "caution": "Store apart with caution",
-                       "no_ghs_conflict": "No conflict found in GHS codes"}[result.verdict]
+            verdict = VERDICT_HEADINGS[result.verdict]
             reasons = " ".join(result.reasons)
             return f"{a.name} and {b.name}: {verdict}. {reasons} {result.disclaimer}".replace("  ", " ")
         parts = []
@@ -153,14 +159,13 @@ class Assistant:
             elif intent == "precautions":
                 body = "precautionary statements " + (", ".join(r.precautionary_codes) or "none listed")
             elif not r.hazard_statements and intent in ("hazards", "summary"):
-                body = "not classified as hazardous under GHS by this source (no hazard statements)"
+                body = UNCLASSIFIED.lower() + " (no hazard statements)"
             elif intent == "hazards":
                 body = "hazard statements: " + "; ".join(h.text for h in r.hazard_statements)
             else:
                 body = (f"{r.signal or 'no signal word'}; pictograms {', '.join(r.pictograms) or 'none'}; "
                         f"hazard statements: " + "; ".join(h.text for h in r.hazard_statements))
-            note = (" " + NOTIFIED if "ECHA" in r.source_name and any("%)" in h.text for h in r.hazard_statements)
-                    and intent in ("hazards", "summary") else "")
+            note = " " + NOTIFIED if notified(r) and intent in ("hazards", "summary") else ""
             parts.append(f"{r.name} (CID {r.cid}): {body}.{note} Source: {r.source_name} via PubChem "
                          f"({r.pubchem_url}).")
         return " ".join(parts)
