@@ -102,7 +102,7 @@ Run on 2026-12-08: 30 substances fetched from PubChem, 121 generated questions p
 How to read it:
 
 - **Generated questions are a faithfulness check, not a quality score.** They are built from the records, so the deterministic mode scores 100% by construction. For the model they show it reproduced every code, signal word and pictogram without inventing any.
-- **The gold set is the independent check.** Pairs labelled from chemistry ([`src/chemsafe/gold.py`](src/chemsafe/gold.py): CAMEO Chemicals and standard lab storage charts), not from GHS codes. The screen misses three real hazards that GHS codes do not encode: **potassium permanganate + glycerol** (spontaneous ignition; glycerol is unclassified) and **sodium or potassium + chloroform** (alkali metal with a halocarbon). Some pairs are caught for a generic reason: bleach + ammonia is flagged as "two corrosives", not as "toxic chloramine gas".
+- **The gold set is the independent check.** Pairs labelled from chemistry ([`src/chemsafe/gold.py`](src/chemsafe/gold.py): CAMEO Chemicals and standard lab storage charts), not from GHS codes. The screen misses three real hazards that GHS codes do not encode: **potassium permanganate + glycerol** (spontaneous ignition; glycerol is unclassified) and **sodium or potassium + chloroform** (alkali metal with a halocarbon). In that run some pairs were caught for a generic reason (bleach + ammonia as "two corrosives"); a short list of well-documented dangerous pairs added since (`compat.KNOWN_PAIRS`) now names the real hazard, toxic chloramine gas.
 - **The model adds no safety; it only rephrases.** Its storage verdicts match the screen exactly because the verifier now enforces that.
 
 What running it found and fixed (before these numbers):
@@ -135,7 +135,7 @@ Substances are mapped to GHS classes from their H-codes (explosive, flammable, o
 | `src/chemsafe/web.py` | View data for the web page: labels, verdicts, search, examples |
 | `web/` | The static page (HTML, CSS, JS), GHS pictograms and the records snapshot |
 | `scripts/build_site.py` | Assembles `_site/` for GitHub Pages |
-| `tests/` | 60 tests on fictional substances and the committed snapshot, no network or model needed; 12 opt-in browser tests in `tests/e2e/` |
+| `tests/` | 95 tests on fictional substances and the committed snapshot, no network or model needed; 15 opt-in browser tests in `tests/e2e/` |
 
 See [docs/DESIGN.md](docs/DESIGN.md) for decisions and limits.
 

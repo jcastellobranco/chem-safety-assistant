@@ -40,8 +40,9 @@ def test_bleach_and_ammonia(page, site_url):
     box.fill("ammon"); page.get_by_role("option", name="ammonia", exact=True).click()
     expect(page.locator("article.label")).to_have_count(2)
     band = page.get_by_role("region", name="Storage verdict")
-    expect(band).to_have_attribute("data-verdict", "caution")
-    expect(band).to_contain_text("Store apart with caution")
+    expect(band).to_have_attribute("data-verdict", "separate")
+    expect(band).to_contain_text("Store separately")
+    expect(band).to_contain_text("chloramine")
     assert "c=23665760,222" in page.url
 
 
@@ -131,4 +132,4 @@ def test_screen_reader_text_and_short_announcement(page, site_url):
     assert first_hazard.inner_text().startswith("H314 Causes")
     assert page.locator("#results").get_attribute("aria-live") is None
     expect(page.locator("#announce")).to_have_text(
-        "Showing sodium hypochlorite and ammonia. Store apart with caution.")
+        "Showing sodium hypochlorite and ammonia. Store separately.")

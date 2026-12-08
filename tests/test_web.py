@@ -82,7 +82,7 @@ def test_view_dedupes_cids():
 def test_examples_have_the_verdicts_the_spec_names():
     cat = Catalog(load_snapshot())
     verdicts = [cat.view(e["cids"])["storage"] for e in EXAMPLES]
-    assert [v and v["verdict"] for v in verdicts] == ["caution", "separate", "no_ghs_conflict", None]
+    assert [v and v["verdict"] for v in verdicts] == ["separate", "separate", "no_ghs_conflict", None]  # bleach + ammonia: known chloramine pair
 
 
 def test_results_summary_picks_headline_numbers():
