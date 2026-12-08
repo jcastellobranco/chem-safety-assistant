@@ -90,3 +90,16 @@ def test_loading_message_hides_when_ready(page, site_url):
     ready(page, site_url)
     expect(page.get_by_text("Loading the verified safety engine…")).to_be_hidden()
     expect(page.get_by_role("alert")).to_be_hidden()
+
+
+def test_results_and_attribution(page, site_url):
+    ready(page, site_url)
+    results = page.get_by_role("region", name="Results")
+    expect(results).to_contain_text("22 / 25")
+    expect(results).to_contain_text("0 / 12")
+    expect(results).to_contain_text("potassium permanganate")
+    footer = page.get_by_role("contentinfo")
+    expect(footer).to_contain_text(
+        "Educational tool. It does not replace the Safety Data Sheet, a risk assessment or a safety professional.")
+    for name in ("PubChem", "ECHA", "CLP"):
+        expect(footer).to_contain_text(name)

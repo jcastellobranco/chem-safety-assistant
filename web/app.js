@@ -229,6 +229,38 @@ function renderExamples() {
                      onclick: () => { closeOptions(); setHint(); show(example.cids); } })));
 }
 
+// ---- Published evaluation (plain JSON, independent of Python, so it shows while loading) ----
+
+async function renderEvaluation() {
+  const section = $("evaluation");
+  let summary;
+  try {
+    summary = JSON.parse(await fetchText("data/results-summary.json"));
+  } catch (error) {
+    $("evaluation-meta").textContent = "The evaluation summary could not be loaded; see the repository README.";
+    return;
+  }
+  const modes = summary.modes;
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  const row = (label, value) => el("tr", {}, el("th", { scope: "row", text: label }),
+    ...modes.map((mode) => el("td", { class: "num", text: value(mode) })));
+  const table = el("table", {},
+    el("thead", {}, el("tr", {}, el("th", { text: "" }),
+      ...modes.map((mode) => el("th", { class: "num", scope: "col", text: mode.name === "deterministic" ? "Deterministic" : mode.name.replace("model: ", "Model: ") })))),
+    el("tbody", {},
+      row("Known dangerous pairs flagged", (m) => `${m.gold.flagged} / ${m.gold.dangerous}`),
+      row("Harmless pairs wrongly flagged", (m) => `${m.gold.false_alarms} / ${m.gold.benign}`),
+      row("Faithful to the source (generated questions)", (m) => pct(m.accuracy)),
+      row("Invented hazard codes", (m) => String(m.invented))));
+  section.replaceChildren(
+    el("h2", { text: "Results" }),
+    el("p", { text: "Storage pairs labelled from chemistry (CAMEO Chemicals and lab storage charts), independently of GHS codes:" }),
+    table,
+    el("p", { text: "What the screen misses, because GHS codes do not encode it:" }),
+    el("ul", {}, ...summary.misses.map((miss) => el("li", { text: `${miss.pair[0]} + ${miss.pair[1]}: ${miss.why}` }))),
+    el("p", { class: "meta", text: summary.meta }));
+}
+
 document.addEventListener("chemsafe:ready", () => {
   renderExamples();
   const fromUrl = (new URLSearchParams(window.location.search).get("c") || "").split(",").filter(Boolean);
@@ -241,5 +273,6 @@ document.addEventListener("DOMContentLoaded", () => {
   input.addEventListener("input", onInput);
   input.addEventListener("keydown", onKeyDown);
   input.addEventListener("blur", () => setTimeout(closeOptions, 100));
+  renderEvaluation();
   boot();
 });
