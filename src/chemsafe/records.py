@@ -37,6 +37,7 @@ class HazardRecord:
     source_url: str | None
     retrieved_at: str
     synonyms: tuple[str, ...] = field(default_factory=tuple)
+    source_entry: str = ""  # the source's own name for the entry, e.g. "n-hexane" or "Sodium chloride (EC: ...)"
 
     @property
     def hazard_codes(self) -> tuple[str, ...]:
@@ -59,7 +60,7 @@ class HazardRecord:
             hazard_statements=tuple(HazardStatement(**h) for h in data["hazard_statements"]),
             precautionary_codes=tuple(data["precautionary_codes"]), source_name=data["source_name"],
             source_url=data.get("source_url"), retrieved_at=data["retrieved_at"],
-            synonyms=tuple(data.get("synonyms", ())),
+            synonyms=tuple(data.get("synonyms", ())), source_entry=data.get("source_entry", ""),
         )
 
 
@@ -84,6 +85,19 @@ def _priority(source_name: str) -> int:
     return len(SOURCE_PRIORITY)
 
 
+def _about(entry_name: str, names: set[str]) -> bool:
+    """Does a source entry describe this substance? Entries without a name are trusted.
+
+    PubChem sometimes files an entry under a compound only because the entry's definition
+    mentions it (sodium chloride carries the EU entry for a polyazo dyestuff), so an entry
+    must name the substance or one of its synonyms.
+    """
+    if not entry_name:
+        return True
+    text = entry_name.lower()
+    return any(re.search(rf"(?<![a-z0-9]){re.escape(n)}(?![a-z0-9])", text) for n in names)
+
+
 def parse_pug_view(payload: dict, name: str, retrieved_at: str, synonyms: tuple[str, ...] = ()) -> HazardRecord:
     try:
         record = payload["Record"]
@@ -101,7 +115,13 @@ def parse_pug_view(payload: dict, name: str, retrieved_at: str, synonyms: tuple[
     usable = {ref: g for ref, g in groups.items() if "GHS Hazard Statements" in g}
     if not usable:
         raise RecordError(f"No hazard statements for CID {cid}")
-    best = min(usable, key=lambda ref: (_priority(references.get(ref, {}).get("SourceName", "")), ref or 0))
+    names = {n.lower() for n in (name, *synonyms) if len(n) >= 3}
+
+    def rank(ref):
+        reference = references.get(ref, {})
+        return (not _about(reference.get("Name", ""), names), _priority(reference.get("SourceName", "")), ref or 0)
+
+    best = min(usable, key=rank)
     group, reference = usable[best], references.get(best, {})
 
     statements, seen = [], set()
@@ -124,7 +144,7 @@ def parse_pug_view(payload: dict, name: str, retrieved_at: str, synonyms: tuple[
                     p_codes.append(code)
     return HazardRecord(cid, name, signal, tuple(pictograms), tuple(statements), tuple(p_codes),
                         reference.get("SourceName", "unknown"), reference.get("URL"), retrieved_at,
-                        tuple(synonyms))
+                        tuple(synonyms), reference.get("Name", ""))
 
 
 class RecordStore:

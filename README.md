@@ -48,7 +48,7 @@ Hosted endpoints work too: set `CHEMSAFE_API_KEY` and pass `--base-url https://.
 
 ## Evaluation
 
-`chemsafe eval` builds questions from every stored record (hazard statements, signal word, pictograms), up to 30 storage pairs (incompatible pairs first), and substances that do not exist. It reports:
+`chemsafe eval` builds questions from every stored record (hazard statements, signal word, pictograms), up to 30 storage pairs (incompatible pairs first), substances that do not exist, and an independent gold set of 25 known-dangerous and 12 benign storage pairs. It reports:
 
 | Metric | Meaning |
 | --- | --- |
@@ -58,12 +58,41 @@ Hosted endpoints work too: set `CHEMSAFE_API_KEY` and pass `--base-url https://.
 | Model drafts rejected by verifier | How often the model tried to add an unsupported fact |
 | Fallbacks | Answers served by the deterministic path |
 | Latency p50 / p95 | Per question |
+| Gold-set pairs flagged / false alarms | Whether the storage screen catches hazards labelled from chemistry, not from GHS codes |
 
 Results are written to `evals/results/results.md` and `.json`.
 
 ### Results
 
-Not run yet in this repository. Fetch the data, run `chemsafe eval --model <model>`, and paste the table here with the date, model and hardware.
+Run on 2026-12-08: 30 substances fetched from PubChem, 121 generated questions plus the 37-pair gold set, `qwen2.5:7b-instruct` through Ollama 0.40 on a MacBook Air M4 (16 GB). Full output with every answer: [`evals/results/results.md`](evals/results/results.md) and [`results.json`](evals/results/results.json).
+
+| Metric | Deterministic | Model: qwen2.5:7b-instruct |
+| --- | ---: | ---: |
+| Accuracy on generated questions (121) | 100% | 100% |
+| Hazard code recall / precision | 100% / 100% | 100% / 100% |
+| Answers with invented H-codes | 0 | 0 |
+| Model drafts rejected by verifier | n/a | 0 of 118 |
+| **Known dangerous pairs flagged (gold set)** | **22 / 25** | **22 / 25** |
+| **Benign pairs wrongly flagged (gold set)** | **0 / 12** | **0 / 12** |
+| Latency p50 / p95 | 0.2 / 0.3 ms | 8.7 / 16.6 s |
+
+How to read it:
+
+- **Generated questions are a faithfulness check, not a quality score.** They are built from the records, so the deterministic mode scores 100% by construction. For the model they show it reproduced every code, signal word and pictogram without inventing any.
+- **The gold set is the independent check.** Pairs labelled from chemistry ([`src/chemsafe/gold.py`](src/chemsafe/gold.py): CAMEO Chemicals and standard lab storage charts), not from GHS codes. The screen misses three real hazards that GHS codes do not encode: **potassium permanganate + glycerol** (spontaneous ignition; glycerol is unclassified) and **sodium or potassium + chloroform** (alkali metal with a halocarbon). Some pairs are caught for a generic reason: bleach + ammonia is flagged as "two corrosives", not as "toxic chloramine gas".
+- **The model adds no safety; it only rephrases.** Its storage verdicts match the screen exactly because the verifier now enforces that.
+
+What running it found and fixed (before these numbers):
+
+| Problem found on real data | Fix |
+| --- | --- |
+| Table salt classified as *Danger, corrosive (H318)*: PubChem files the EU entry for a polyazo dyestuff under sodium chloride | A source entry only counts if it names the substance or a synonym |
+| The model told users not to store acetone with ethanol, flagging 11 of 12 benign pairs | Verifier rejects drafts that make the storage verdict stricter or looser; prompt says so |
+| All 6 rejected drafts were correct: quoted statements like `H226 ... [Warning Flammable liquids]` read as a wrong signal word | Verifier ignores category words inside quoted hazard statements |
+| Unclassified substances answered `hazard statements: .`; "bleach" not recognised; ECHA percentages unexplained | Plain "not classified" answer, common-name aliases, a note on notifier percentages |
+| Calcium carbide has no usable PubChem record | Replaced by potassium (same water-reactive class) |
+
+Still open: the verifier checks identifiers, not free text. In one answer the model wrote that bleach and ammonia release "toxic gases": true, but not in the evidence. See [docs/DESIGN.md](docs/DESIGN.md) for this and other limits.
 
 ## Storage compatibility screen
 
@@ -78,7 +107,8 @@ Substances are mapped to GHS classes from their H-codes (explosive, flammable, o
 | `src/chemsafe/compat.py` | GHS-class storage screen |
 | `src/chemsafe/assistant.py` | Substance matching, intents, deterministic answers, model drafting and `verify()` |
 | `src/chemsafe/evals.py` | Question generation and scoring |
-| `tests/` | 26 tests on fictional substances in PubChem's JSON shape; no network or model needed |
+| `src/chemsafe/gold.py` | Storage pairs labelled from chemistry, independent of GHS codes |
+| `tests/` | 42 tests on fictional substances in PubChem's JSON shape; no network or model needed |
 
 See [docs/DESIGN.md](docs/DESIGN.md) for decisions and limits.
 
