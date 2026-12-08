@@ -26,6 +26,34 @@ def test_parser_prefers_the_eu_harmonised_source(records):
     assert testium.pictograms == ("Corrosive", "Oxidizer") and testium.signal == "Danger"
 
 
+def test_parser_ignores_a_harmonised_entry_for_a_different_substance():
+    # Real case: PubChem lists, under sodium chloride, the EU entry for a polyazo dyestuff
+    # whose definition mentions NaCl. That entry must not become table salt's classification.
+    payload = pug_view(900006, [
+        (1, "Regulation (EC) No 1272/2008 of the European Parliament and of the Council", "Danger",
+         ["Corrosive"], ["H314"], ["P280"]),
+        (2, "European Chemicals Agency (ECHA)", "Warning", ["Irritant"], ["H319"], ["P264"]),
+    ])
+    refs = payload["Record"]["Reference"]
+    refs[0]["Name"] = "product-by-process definition polyazodyestuff obtained by coupling..."
+    refs[1]["Name"] = "Saltium chloride (EC: 999-999-9)"
+    record = parse_pug_view(payload, "saltium chloride", "now", ("Table saltium",))
+    assert record.source_name == "European Chemicals Agency (ECHA)"
+    assert record.hazard_codes == ("H319",)
+    assert record.source_entry == "Saltium chloride (EC: 999-999-9)"
+
+
+def test_parser_matches_entry_names_by_synonym():
+    payload = pug_view(900007, [
+        (1, "Regulation (EC) No 1272/2008 of the European Parliament and of the Council", "Warning",
+         ["Irritant"], ["H302"], ["P264"]),
+        (2, "European Chemicals Agency (ECHA)", "Warning", ["Irritant"], ["H302", "H319"], ["P264"]),
+    ])
+    payload["Record"]["Reference"][0]["Name"] = "glycolium; ethanediolium"
+    record = parse_pug_view(payload, "ethanediolium", "now", ())
+    assert record.source_name.startswith("Regulation (EC)") and record.hazard_codes == ("H302",)
+
+
 def test_parser_handles_combined_p_codes_and_missing_signal(records):
     assert by_name(records, "aquareactine").precautionary_codes == ("P223", "P231+P232")
     assert by_name(records, "calmium").signal is None and by_name(records, "calmium").pictograms == ()
@@ -175,3 +203,84 @@ def test_cli_ask_and_eval(tmp_path, records, capsys):
     report = json.loads((tmp_path / "out" / "results.json").read_text())
     assert report["reports"]["deterministic"]["accuracy"] == 1.0
     assert main(["--data", str(tmp_path / "empty"), "ask", "x"]) == 2
+
+
+def test_gold_set_scores_real_hazards_independently_of_the_screen(records):
+    from chemsafe.evals import run_gold
+
+    dangerous = [("flammol", "testium oxide", "oxidizer with flammable"),
+                 ("calmium", "flammol", "a hazard GHS codes cannot show"),
+                 ("flammol", "nonexistium", "skipped: not in the records")]
+    benign = [("calmium", "flammol"), ("aquareactine", "testium oxide")]
+    gold = run_gold(Assistant(records), records, dangerous, benign)
+    assert gold["dangerous_pairs"] == 2 and gold["dangerous_flagged"] == 1
+    assert [{k: m[k] for k in ("pair", "why", "answer_verdict")} for m in gold["missed"]] == [
+        {"pair": ["calmium", "flammol"], "why": "a hazard GHS codes cannot show", "answer_verdict": "no conflict"}]
+    assert gold["benign_pairs"] == 2 and gold["false_alarms"] == 1  # water-reactive with corrosive
+
+
+def test_flag_reading_handles_model_wording():
+    from chemsafe.evals import flagged
+
+    assert flagged("Store separately. Oxidizers intensify fires.")
+    assert flagged("Keep these apart: never store an acid next to a base.")
+    assert flagged("Bleach and hydrochloric acid should not be stored together due to dangerous reactions.")
+    assert flagged("Never store these two side by side.")
+    assert not flagged("No conflict found in GHS codes. Confirm with the SDS.")
+    assert not flagged("No GHS conflict, but use caution and check SDS section 10.")
+
+
+def test_unclassified_substance_says_so(records):
+    from chemsafe.records import HazardRecord
+
+    plain = HazardRecord(900008, "plainol", None, (), (), (), "European Chemicals Agency (ECHA)", None, "now")
+    text = Assistant([*records, plain]).ask("What are the hazards of plainol?").text
+    assert "not classified as hazardous" in text and "hazard statements: ." not in text
+
+
+def test_common_names_and_notifier_percentages():
+    from chemsafe.records import HazardRecord, HazardStatement
+
+    salt = HazardRecord(900009, "sodium hypochlorite", "Warning", ("Irritant",),
+                        (HazardStatement("H319", "H319 (10.8%): Causes serious eye irritation"),), (),
+                        "European Chemicals Agency (ECHA)", None, "now")
+    answer = Assistant([salt]).ask("What are the hazards of bleach?")
+    assert answer.status == "answered" and "share of companies" in answer.text
+
+
+def test_precision_is_perfect_when_nothing_is_expected_and_nothing_said():
+    from chemsafe.evals import score
+    from chemsafe.records import HazardRecord
+
+    plain = HazardRecord(900010, "plainol", None, (), (), (), "ECHA", None, "now")
+    answer = Assistant([plain]).ask("What are the GHS hazard statements for plainol?")
+    result = score({"kind": "hazards", "question": "", "cid": 900010}, answer, {900010: plain})
+    assert result["precision"] == 1.0 and result["correct"]
+
+
+@pytest.mark.parametrize("verdict", ["separate", "caution"])
+def test_compatibility_scoring_accepts_a_plain_do_not_store(verdict):
+    from chemsafe.evals import VERDICT_WORDS
+
+    assert VERDICT_WORDS[verdict].search("These should not be stored together.")
+
+
+def test_verify_allows_signal_words_inside_quoted_hazard_statements(records):
+    # Flammol's signal word is Danger; its H319 statement itself reads "[Warning Serious eye damage...]".
+    evidence = Assistant(records)._evidence("hazards", [by_name(records, "flammol")])
+    quoted = "Flammol: " + "; ".join(s for s in evidence["substances"][0]["hazard_statements"])
+    assert verify(quoted, evidence)
+    assert not verify(quoted + " Signal word: Warning.", evidence)
+
+
+@pytest.mark.parametrize("question, draft, ok", [
+    ("Can flammol and testium oxide be stored together?", "Store them separately: oxidizers feed fires.", True),
+    ("Can flammol and testium oxide be stored together?", "Yes, they can be stored together.", False),
+    ("Can flammol and testium oxide be stored together?", "No conflict found in GHS codes.", False),
+    ("Can calmium and flammol be stored together?", "No conflict found in GHS codes; check the SDS.", True),
+    ("Can calmium and flammol be stored together?", "They should not be stored together.", False),
+    ("Can calmium and flammol be stored together?", "Store these apart with caution.", False),
+])
+def test_verify_holds_the_model_to_the_screen_verdict(records, question, draft, ok):
+    answer = Assistant(records, FakeLLM(draft)).ask(question)
+    assert answer.verified is ok and answer.fallback is not ok

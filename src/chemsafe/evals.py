@@ -12,16 +12,35 @@ import re
 from statistics import mean
 from time import perf_counter
 
-from .assistant import Assistant
+from .assistant import DO_NOT_STORE, Assistant, flagged
 from .compat import screen
+from .gold import BENIGN, DANGEROUS
 from .records import CODE, HazardRecord
 
 VERDICT_WORDS = {
-    "separate": re.compile(r"(?i)\b(separat|apart|away|isolat)"),
-    "caution": re.compile(r"(?i)\b(caution|apart|separat|careful)"),
+    "separate": re.compile(r"(?i)\b(separat|apart|away|isolat" + DO_NOT_STORE + ")"),
+    "caution": re.compile(r"(?i)\b(caution|apart|separat|careful" + DO_NOT_STORE + ")"),
     "no_ghs_conflict": re.compile(r"(?i)\b(no (ghs )?conflict|compatible|can be stored together)"),
 }
 UNKNOWN = ["unobtainium", "kryptonite dust", "dilithium crystals"]
+def run_gold(assistant: Assistant, records: list[HazardRecord], dangerous=DANGEROUS, benign=BENIGN) -> dict:
+    """Score storage answers on pairs labelled from chemistry rather than from GHS codes."""
+    names = {r.name for r in records}
+    ask = lambda a, b: assistant.ask(f"Can {a} and {b} be stored together?")
+    hits, missed, alarms = 0, [], []
+    danger = [(a, b, why) for a, b, why in dangerous if a in names and b in names]
+    for a, b, why in danger:
+        answer = ask(a, b)
+        if answer.status == "answered" and flagged(answer.text):
+            hits += 1
+        else:
+            missed.append({"pair": [a, b], "why": why, "answer_verdict": "no conflict", "answer": answer.text})
+    safe = [(a, b) for a, b in benign if a in names and b in names]
+    for a, b in safe:
+        if flagged(ask(a, b).text):
+            alarms.append([a, b])
+    return {"dangerous_pairs": len(danger), "dangerous_flagged": hits, "missed": missed,
+            "benign_pairs": len(safe), "false_alarms": len(alarms), "false_alarm_pairs": alarms}
 
 
 def build_tasks(records: list[HazardRecord], max_pairs: int = 30) -> list[dict]:
@@ -44,7 +63,7 @@ def build_tasks(records: list[HazardRecord], max_pairs: int = 30) -> list[dict]:
 
 def score(task: dict, answer, by_cid: dict[int, HazardRecord]) -> dict:
     text = answer.text
-    result = {"kind": task["kind"], "question": task["question"], "status": answer.status,
+    result = {"kind": task["kind"], "question": task["question"], "answer": answer.text, "status": answer.status,
               "used_model": answer.used_model, "fallback": answer.fallback, "verified": answer.verified}
     mentioned = {c for c in CODE.findall(text) if c.startswith(("H", "EUH"))}
     if task["kind"] == "unknown":
@@ -60,7 +79,7 @@ def score(task: dict, answer, by_cid: dict[int, HazardRecord]) -> dict:
     if task["kind"] == "hazards":
         expected = set(record.hazard_codes)
         result["recall"] = len(mentioned & expected) / len(expected) if expected else 1.0
-        result["precision"] = len(mentioned & expected) / len(mentioned) if mentioned else 0.0
+        result["precision"] = len(mentioned & expected) / len(mentioned) if mentioned else float(not expected)
         result["hallucinated_codes"] = sorted(mentioned - expected)
         result["correct"] = result["recall"] == 1.0 and not result["hallucinated_codes"]
     elif task["kind"] == "signal":
@@ -93,6 +112,7 @@ def run(assistant: Assistant, records: list[HazardRecord], max_pairs: int = 30) 
         "fallbacks": sum(s["fallback"] for s in scores),
         "latency_p50_ms": ordered[len(ordered) // 2] if ordered else 0.0,
         "latency_p95_ms": ordered[max(0, math.ceil(0.95 * len(ordered)) - 1)] if ordered else 0.0,
+        "gold": run_gold(assistant, records),
         "scores": scores,
     }
 
@@ -113,5 +133,17 @@ def to_markdown(reports: dict[str, dict], meta: str) -> str:
                        ("Fallbacks to the deterministic answer", "fallbacks")]:
         lines.append(f"| {label} | " + " | ".join(str(reports[n][key]) for n in names) + " |")
     lines.append("| Latency p50 / p95 | " + " | ".join(
-        f"{reports[n]['latency_p50_ms']:.0f} / {reports[n]['latency_p95_ms']:.0f} ms" for n in names) + " |")
+        f"{reports[n]['latency_p50_ms']:.1f} / {reports[n]['latency_p95_ms']:.1f} ms" for n in names) + " |")
+    lines.append("| Known dangerous pairs flagged (independent gold set) | " + " | ".join(
+        f"{reports[n]['gold']['dangerous_flagged']} / {reports[n]['gold']['dangerous_pairs']}" for n in names) + " |")
+    lines.append("| Benign pairs wrongly flagged | " + " | ".join(
+        f"{reports[n]['gold']['false_alarms']} / {reports[n]['gold']['benign_pairs']}" for n in names) + " |")
+    for n in names:
+        gold = reports[n]["gold"]
+        if gold["missed"] or gold["false_alarm_pairs"]:
+            lines += ["", f"**{n}**: dangerous pairs answered without a warning:", ""]
+            lines += [f"- {m['pair'][0]} + {m['pair'][1]}: {m['why']}" for m in gold["missed"]] or ["- none"]
+            if gold["false_alarm_pairs"]:
+                lines += ["", "Benign pairs flagged:", ""]
+                lines += [f"- {a} + {b}" for a, b in gold["false_alarm_pairs"]]
     return "\n".join(lines) + "\n"

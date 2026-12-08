@@ -17,6 +17,15 @@ from .records import CODE, HazardRecord
 PICTOGRAMS = ("Explosive", "Flammable", "Oxidizer", "Compressed Gas", "Corrosive", "Acute Toxic",
               "Irritant", "Health Hazard", "Environmental Hazard")
 SIGNALS = ("Danger", "Warning")
+# Everyday names that PubChem's first synonyms rarely include.
+COMMON_NAMES = {
+    "bleach": "sodium hypochlorite", "lye": "sodium hydroxide", "muriatic acid": "hydrochloric acid",
+    "battery acid": "sulfuric acid", "rubbing alcohol": "isopropanol", "wood alcohol": "methanol",
+    "grain alcohol": "ethanol", "antifreeze": "ethylene glycol", "table salt": "sodium chloride",
+    "natural gas": "methane",
+}
+NOTIFIED = ("Percentages are the share of companies that notified ECHA of that classification; "
+            "there is no EU harmonised classification.")
 INTENTS = [
     ("compatibility", re.compile(r"(?i)\b(store|stored|storage|together|compatible|compatibility|mix|mixed|next to|juntos|armazenar)\b")),
     ("pictograms", re.compile(r"(?i)\b(pictogram|pictograms|symbol|symbols|pictograma)")),
@@ -24,10 +33,24 @@ INTENTS = [
     ("precautions", re.compile(r"(?i)\b(precaution|precautionary|p-codes?|ppe|protect|precau)")),
     ("hazards", re.compile(r"(?i)\b(hazard|hazards|danger|dangers|risk|risks|h-codes?|perigo|risco)")),
 ]
+# How a storage answer reads: told to keep the pair apart, or told there is no conflict.
+DO_NOT_STORE = r"|(should|must|can) ?not be stored together|never stor\w*|do not store|don't store"
+NO_CONFLICT = re.compile(r"(?i)\bno (ghs )?conflict|\bcan be stored together|\bare compatible\b")
+FLAG = re.compile(r"(?i)\b(separat\w*|apart|isolat\w*|caution|incompatib\w*" + DO_NOT_STORE + r")\b")
+BRACKETED = re.compile(r"\[[^\]]*\]")
+
+
+def flagged(text: str) -> bool:
+    """Did a storage answer tell the reader to keep the pair apart?"""
+    return not NO_CONFLICT.search(text) and bool(FLAG.search(text))
+
+
 SYSTEM = (
     "You explain chemical hazards to lab and plant workers. Use ONLY the JSON evidence provided. "
     "Do not add hazard codes, precautionary codes, pictograms or signal words that are not in the evidence. "
-    "Quote codes exactly (for example H225). Keep it under 120 words and end with the source line given."
+    "Quote codes exactly (for example H225). For storage questions, state the compatibility verdict and "
+    "reasons from the evidence: do not make it stricter or looser. Keep it under 120 words and end with "
+    "the source line given."
 )
 
 
@@ -48,8 +71,11 @@ class Assistant:
         self.records = records
         self.llm = llm
         names = []
+        common = {}
+        for alias, target in COMMON_NAMES.items():
+            common.setdefault(target, set()).add(alias)
         for record in records:
-            for alias in {record.name, *record.synonyms}:
+            for alias in {record.name, *record.synonyms, *common.get(record.name, ())}:
                 if len(alias) >= 3:
                     names.append((alias.lower(), record))
         # Longest aliases first so "sodium hypochlorite" wins over "sodium".
@@ -126,17 +152,34 @@ class Assistant:
                 body = "pictograms " + (", ".join(r.pictograms) or "none listed")
             elif intent == "precautions":
                 body = "precautionary statements " + (", ".join(r.precautionary_codes) or "none listed")
+            elif not r.hazard_statements and intent in ("hazards", "summary"):
+                body = "not classified as hazardous under GHS by this source (no hazard statements)"
             elif intent == "hazards":
                 body = "hazard statements: " + "; ".join(h.text for h in r.hazard_statements)
             else:
                 body = (f"{r.signal or 'no signal word'}; pictograms {', '.join(r.pictograms) or 'none'}; "
                         f"hazard statements: " + "; ".join(h.text for h in r.hazard_statements))
-            parts.append(f"{r.name} (CID {r.cid}): {body}. Source: {r.source_name} via PubChem ({r.pubchem_url}).")
+            note = (" " + NOTIFIED if "ECHA" in r.source_name and any("%)" in h.text for h in r.hazard_statements)
+                    and intent in ("hazards", "summary") else "")
+            parts.append(f"{r.name} (CID {r.cid}): {body}.{note} Source: {r.source_name} via PubChem "
+                         f"({r.pubchem_url}).")
         return " ".join(parts)
 
 
 def verify(text: str, evidence: dict) -> bool:
-    """True when every code, pictogram and signal word in `text` appears in the evidence."""
+    """True when every code, pictogram and signal word in `text` appears in the evidence,
+    and a storage answer keeps the screen's verdict (warn, or say no conflict was found)."""
+    if "compatibility" in evidence:
+        warns_expected = evidence["compatibility"]["verdict"] != "no_ghs_conflict"
+        if flagged(text) != warns_expected:
+            return False
+    # Quoted hazard statements carry their own category words ("[Warning Flammable liquids]"),
+    # which are not claims about the substance's signal word or pictograms.
+    words = text
+    for statement in (h for s in evidence["substances"] for h in s["hazard_statements"]):
+        words = words.replace(statement, " ")
+        for part in BRACKETED.findall(statement):
+            words = words.replace(part, " ")
     allowed_codes = set(evidence["codes"])
     for code in CODE.findall(text):
         parts = code.split("+") if code.startswith("P") else [code]
@@ -144,12 +187,12 @@ def verify(text: str, evidence: dict) -> bool:
             return False
     allowed_pictos = {p for s in evidence["substances"] for p in s["pictograms"]}
     for picto in PICTOGRAMS:
-        if re.search(rf"(?i)\b{re.escape(picto)}\b", text) and picto not in allowed_pictos:
-            if not _used_as_plain_word(picto, text, evidence):
+        if re.search(rf"(?i)\b{re.escape(picto)}\b", words) and picto not in allowed_pictos:
+            if not _used_as_plain_word(picto, words, evidence):
                 return False
     allowed_signals = {s["signal"] for s in evidence["substances"] if s["signal"]}
     for signal in SIGNALS:
-        if re.search(rf"\b{signal}\b", text) and signal not in allowed_signals:
+        if re.search(rf"\b{signal}\b", words) and signal not in allowed_signals:
             return False
     return True
 

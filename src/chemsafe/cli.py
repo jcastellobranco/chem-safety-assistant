@@ -17,7 +17,7 @@ DEFAULT_CHEMICALS = [
     "acetone", "ethanol", "methanol", "isopropanol", "toluene", "hexane", "benzene", "diethyl ether",
     "chloroform", "phenol", "formaldehyde", "acetic acid", "sulfuric acid", "hydrochloric acid", "nitric acid",
     "sodium hydroxide", "ammonia", "hydrogen peroxide", "sodium hypochlorite", "potassium permanganate",
-    "ammonium nitrate", "sodium", "calcium carbide", "hydrogen sulfide", "chlorine", "propane", "methane",
+    "ammonium nitrate", "sodium", "potassium", "hydrogen sulfide", "chlorine", "propane", "methane",
     "ethylene glycol", "glycerol", "sodium chloride",
 ]
 
