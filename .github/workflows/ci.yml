@@ -34,3 +34,15 @@ jobs:
         with:
           name: chemsafe-eval
           path: evals/results/
+  e2e:
+    # Browser tests against the built page with the real Pyodide runtime.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev,e2e]'
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m pytest -q -m e2e tests/e2e

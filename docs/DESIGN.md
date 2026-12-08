@@ -9,6 +9,8 @@
 5. **Conservative compatibility.** GHS codes cannot tell acids from bases or capture most specific reactions, so the screen only flags well-known class conflicts and always defers to the SDS and CAMEO Chemicals.
 6. **Testable without the network.** Tests use fictional substances built in PubChem's exact JSON shape and mock HTTP transports, so no real chemical is ever given a hazard in test data.
 
+7. **The web page runs the same code.** The public page loads this package into the browser with Pyodide instead of reimplementing the logic in JavaScript, so the page is covered by the same tests as the CLI. JavaScript only renders and handles input. The page has no language model, because a model needs a server; it serves the deterministic answers.
+
 ## Limits
 
 - Coverage is whatever was fetched. Substance matching is by name and up to eight PubChem synonyms; misspellings and trade names may not match.
@@ -19,3 +21,4 @@
 - Questions are generated from templates, so the evaluation measures faithfulness to the record on known question shapes, not open-ended conversation quality.
 - English only. Portuguese questions are partly recognised by the intent patterns but answers are in English.
 - GHS classifications differ by jurisdiction and change over time; records carry their retrieval date.
+- The web page downloads the Python runtime on first visit (about 1 s on a fast connection, longer on slow ones), and shows a snapshot of records retrieved on 2026-12-08 until it is refreshed deliberately.
