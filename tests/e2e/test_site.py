@@ -28,3 +28,65 @@ def test_load_failure_shows_retry(page, site_url):
     page.goto(site_url)
     expect(page.locator("body")).to_have_attribute("data-state", "error", timeout=30_000)
     expect(page.get_by_role("button", name="Retry")).to_be_visible()
+
+
+def test_bleach_and_ammonia(page, site_url):
+    ready(page, site_url)
+    box = page.get_by_role("combobox", name="Chemical")
+    box.fill("bleach"); page.get_by_role("option").first.click()
+    box.fill("ammon"); page.get_by_role("option", name="ammonia", exact=True).click()
+    expect(page.locator("article.label")).to_have_count(2)
+    band = page.get_by_role("region", name="Storage verdict")
+    expect(band).to_have_attribute("data-verdict", "caution")
+    expect(band).to_contain_text("Store apart with caution")
+    assert "c=23665760,222" in page.url
+
+
+def test_shared_link_and_bad_cids(page, site_url):
+    ready(page, site_url + "?c=abc,999999,180")
+    expect(page.locator("article.label")).to_have_count(1)
+    expect(page.locator("article.label")).to_have_attribute("aria-label", "acetone")
+
+
+def test_unknown_search_message(page, site_url):
+    ready(page, site_url)
+    page.get_by_role("combobox", name="Chemical").fill("unobtainium")
+    expect(page.get_by_text("Not in this demo's 30 chemicals")).to_be_visible()
+
+
+def test_keyboard_only(page, site_url):
+    ready(page, site_url)
+    box = page.get_by_role("combobox", name="Chemical")
+    box.fill("methanol"); box.press("ArrowDown"); box.press("Enter")
+    expect(page.locator("article.label")).to_have_count(1)
+    box.press("Backspace")
+    expect(page.locator("article.label")).to_have_count(0)
+
+
+def test_precautions_fold_and_examples(page, site_url):
+    ready(page, site_url)
+    page.get_by_role("button", name="Methanol", exact=True).click()
+    prevention = page.locator("article.label details").filter(has_text="Prevention")
+    expect(prevention).not_to_have_attribute("open", "")
+    prevention.locator("summary").click()
+    expect(prevention).to_contain_text("P210")
+    expect(prevention).to_contain_text("Keep away from heat")
+
+
+def test_third_pick_is_refused(page, site_url):
+    ready(page, site_url + "?c=180,702")
+    page.get_by_role("combobox", name="Chemical").fill("methanol")
+    expect(page.get_by_text("Remove one to compare another")).to_be_visible()
+
+
+def test_mobile_stacks_labels(page, site_url):
+    page.set_viewport_size({"width": 390, "height": 844})
+    ready(page, site_url + "?c=23665760,222")
+    a, b = page.locator("article.label").all()
+    assert b.bounding_box()["y"] >= a.bounding_box()["y"] + a.bounding_box()["height"] - 1
+
+
+def test_loading_message_hides_when_ready(page, site_url):
+    ready(page, site_url)
+    expect(page.get_by_text("Loading the verified safety engine…")).to_be_hidden()
+    expect(page.get_by_role("alert")).to_be_hidden()

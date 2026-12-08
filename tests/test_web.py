@@ -91,3 +91,9 @@ def test_results_summary_picks_headline_numbers():
     assert summary["modes"][0]["gold"] == {"flagged": 22, "dangerous": 25, "false_alarms": 0, "benign": 12}
     assert "potassium permanganate" in {m["pair"][0] for m in summary["misses"]}
     assert summary["meta"].startswith("30 substances")
+
+
+def test_label_shows_cas_separately_from_synonym():
+    lab = label(by_name(load_snapshot(), "sodium hypochlorite"))
+    assert lab["cas"] == "7681-52-9"
+    assert lab["synonym"] == "Antiformin"

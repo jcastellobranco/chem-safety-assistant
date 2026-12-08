@@ -25,6 +25,7 @@ EXAMPLES = [
     {"title": "Acetone + ethanol", "cids": [180, 702]},
     {"title": "Methanol", "cids": [887]},
 ]
+_CAS = re.compile(r"^\d{2,7}-\d{2}-\d$")
 _HAZARD = re.compile(r"^(?P<code>H\d{3}[A-Za-z]*|EUH\d{3})\s*(?:\((?P<share>[^)]*%)\))?\s*\**\s*:\s*"
                      r"(?P<text>.*?)\s*(?:\[[^\]]*\])?\s*$")
 
@@ -42,9 +43,10 @@ def label(record: HazardRecord) -> dict:
     precautions = {name: [] for name in GROUPS}
     for code in record.precautionary_codes:
         precautions[group(code)].append({"code": code, "text": wording(code)})
-    synonym = next((s for s in record.synonyms if s.lower() != record.name.lower()), None)
+    cas = next((s for s in record.synonyms if _CAS.match(s)), None)
+    synonym = next((s for s in record.synonyms if s.lower() != record.name.lower() and not _CAS.match(s)), None)
     return {
-        "cid": record.cid, "name": record.name, "synonym": synonym, "signal": record.signal,
+        "cid": record.cid, "name": record.name, "cas": cas, "synonym": synonym, "signal": record.signal,
         "pictograms": [{"name": p, "file": PICTOGRAM_FILES[p]} for p in record.pictograms if p in PICTOGRAM_FILES],
         "hazards": [parse_hazard(h.text) for h in record.hazard_statements],
         "unclassified": not record.hazard_statements,

@@ -55,8 +55,8 @@ def screen(a: HazardRecord, b: HazardRecord) -> Compatibility:
     verdict, reasons = "no_ghs_conflict", []
     if "explosive" in ca or "explosive" in cb:
         verdict, reasons = "separate", ["Explosives are stored on their own."]
-    for x in ca:
-        for y in cb:
+    for x in sorted(ca):  # sorted: set order changes between runs, the reasons must not
+        for y in sorted(cb):
             rule = RULES.get(frozenset({x, y}))
             if rule:
                 if RANK[rule[0]] > RANK[verdict]:

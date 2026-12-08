@@ -307,3 +307,15 @@ def test_cli_export_writes_sorted_snapshot(tmp_path, records):
     assert [d["cid"] for d in data] == sorted(r.cid for r in records)
     assert HazardRecord.from_json(data[0]) == min(records, key=lambda r: r.cid)
     assert main(["--data", str(tmp_path / "empty"), "export", "--out", str(out)]) == 2
+
+
+def test_screen_reasons_do_not_depend_on_hash_seed():
+    # The page re-starts Python on every visit; set iteration order must not reorder the reasons.
+    import os, subprocess, sys
+    code = ("from chemsafe.records import HazardRecord, HazardStatement as S\n"
+            "a = HazardRecord(1, 'a', 'Danger', (), (S('H314', ''), S('H272', '')), (), 's', None, 'now')\n"
+            "b = HazardRecord(2, 'b', 'Danger', (), (S('H314', ''), S('H225', '')), (), 's', None, 'now')\n"
+            "from chemsafe import screen; print(screen(a, b).reasons)")
+    outputs = {subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                              env={**os.environ, "PYTHONHASHSEED": str(seed)}).stdout for seed in range(8)}
+    assert len(outputs) == 1, outputs
