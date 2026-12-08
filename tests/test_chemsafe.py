@@ -284,3 +284,13 @@ def test_verify_allows_signal_words_inside_quoted_hazard_statements(records):
 def test_verify_holds_the_model_to_the_screen_verdict(records, question, draft, ok):
     answer = Assistant(records, FakeLLM(draft)).ask(question)
     assert answer.verified is ok and answer.fallback is not ok
+
+
+def test_core_imports_without_httpx():
+    import subprocess, sys
+    code = ("import sys; sys.modules['httpx'] = None\n"
+            "import chemsafe, chemsafe.assistant, chemsafe.compat, chemsafe.records\n"
+            "print('ok')")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip() == "ok"

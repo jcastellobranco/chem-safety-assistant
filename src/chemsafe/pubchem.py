@@ -8,7 +8,10 @@ import time
 from datetime import datetime, timezone
 from urllib.parse import quote
 
-import httpx
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # imported lazily so the core runs in a browser without httpx
+    import httpx
 
 from .records import HazardRecord, RecordError, parse_pug_view
 
@@ -17,6 +20,8 @@ BASE = "https://pubchem.ncbi.nlm.nih.gov/rest"
 
 class PubChemClient:
     def __init__(self, transport: httpx.BaseTransport | None = None, delay_s: float = 0.3, timeout_s: float = 20):
+        import httpx
+
         self.client = httpx.Client(timeout=timeout_s, transport=transport,
                                    headers={"User-Agent": "chem-safety-assistant (educational)"})
         self.delay_s = delay_s
@@ -37,6 +42,8 @@ class PubChemClient:
         return int(cids[0])
 
     def synonyms(self, cid: int, limit: int = 8) -> tuple[str, ...]:
+        import httpx
+
         try:
             data = self._get(f"{BASE}/pug/compound/cid/{cid}/synonyms/JSON")
             names = data["InformationList"]["Information"][0].get("Synonym", [])
