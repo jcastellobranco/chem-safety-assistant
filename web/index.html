@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChemSafe · GHS hazard labels and storage check</title>
+  <meta name="description" content="GHS hazard labels and a storage check for common lab chemicals, from official EU data. Facts come from data, never from a model.">
+  <link rel="icon" href="pictograms/GHS07.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-state="loading">
+  <a class="skip" href="#results">Skip to results</a>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="brand"><img src="pictograms/GHS07.svg" alt="" width="28" height="28"> ChemSafe</p>
+      <p class="tagline">GHS hazard labels and a storage check for common lab chemicals, from official EU data.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="ask" aria-labelledby="ask-title">
+      <h1 id="ask-title">Look up a chemical, or compare two for storage</h1>
+
+      <div class="picker" id="picker">
+        <label for="chemical-input" class="visually-hidden">Chemical</label>
+        <div class="picker-box">
+          <ul class="chips" id="chips" aria-label="Picked chemicals"></ul>
+          <input id="chemical-input" type="text" role="combobox" aria-autocomplete="list"
+                 aria-expanded="false" aria-controls="chemical-options" autocomplete="off" spellcheck="false"
+                 placeholder="Type a chemical, e.g. bleach" disabled>
+        </div>
+        <ul class="options" id="chemical-options" role="listbox" aria-label="Matching chemicals" hidden></ul>
+        <p class="picker-hint" id="picker-hint" aria-live="polite"></p>
+      </div>
+
+      <div class="status" id="status" role="status">
+        <progress aria-label="Loading"></progress>
+        <span>Loading the verified safety engine…</span>
+      </div>
+      <div class="error" id="error" role="alert" hidden>
+        <p>The safety engine could not load. Check your connection and try again.</p>
+        <button type="button" id="retry">Retry</button>
+      </div>
+
+      <div class="examples" id="examples" aria-label="Examples"></div>
+    </section>
+
+    <section id="results" class="results" aria-live="polite" tabindex="-1"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="disclaimer">Educational tool. It does not replace the Safety Data Sheet, a risk assessment or a safety professional.</p>
+    </div>
+  </footer>
+</body>
+</html>
