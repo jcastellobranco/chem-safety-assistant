@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chem-safety-assistant"
+version = "0.1.0"
+description = "Chemical safety answers grounded in PubChem GHS data, with verified LLM phrasing and an evaluation suite."
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27,<1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+chemsafe = "chemsafe.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

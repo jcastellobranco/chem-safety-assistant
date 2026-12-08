@@ -1,0 +1,87 @@
+# Chemical Safety Assistant
+
+Answers questions about chemical hazards, pictograms, precautions and storage compatibility from **official GHS classifications in PubChem**, and cites the source. An optional language model phrases the answer, but it never supplies facts: a verifier checks every hazard code, precautionary code, pictogram and signal word against the source record and falls back to a deterministic answer when the model invents one.
+
+> Educational tool. It does not replace the Safety Data Sheet (SDS), a site risk assessment or a safety professional. Storage compatibility is a conservative screen from GHS codes, not a reactivity analysis.
+
+## Why it is built this way
+
+Safety information is a domain where a fluent wrong answer is worse than no answer. So:
+
+- **Facts come from data, not from the model.** Each answer is assembled from a PubChem record: hazard statements, signal word, pictograms and precautionary codes, with the classification source (EU harmonised classification first, then ECHA, then others) and a link.
+- **The model only writes.** In model mode the assistant sends the record as JSON evidence and asks for a short explanation. `verify()` rejects any code or pictogram that is not in the evidence; the deterministic answer is returned instead, and the run records the rejection.
+- **It says "I don't know".** Unknown substances get a pointer to the SDS, not a guess.
+- **Every claim is measurable.** The evaluation generates questions from the stored records, so the records are the ground truth for code recall, precision and invented codes.
+
+```mermaid
+flowchart LR
+  Q[Question] --> L[Find substances<br/>names + synonyms]
+  L -->|none found| U[Refuse: check the SDS]
+  L --> E[Evidence from PubChem record<br/>+ compatibility screen]
+  E --> T[Deterministic answer]
+  E -->|optional| M[Model drafts answer]
+  M --> V{Verifier: every code,<br/>pictogram, signal in evidence?}
+  V -->|yes| A[Model answer + source]
+  V -->|no| T
+  T --> A2[Answer + source]
+```
+
+## Quick start
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e '.[dev]'
+chemsafe fetch                      # downloads 30 common chemicals from PubChem (needs internet)
+chemsafe ask "What are the hazards of acetone?"
+chemsafe ask "Can hydrogen peroxide and acetone be stored together?"
+```
+
+With a local model (free, through [Ollama](https://ollama.com)):
+
+```bash
+ollama pull qwen2.5:7b-instruct
+chemsafe ask "Explain the hazards of sodium hypochlorite" --model qwen2.5:7b-instruct
+chemsafe eval --model qwen2.5:7b-instruct     # compares deterministic and model-phrased answers
+```
+
+Hosted endpoints work too: set `CHEMSAFE_API_KEY` and pass `--base-url https://...`.
+
+## Evaluation
+
+`chemsafe eval` builds questions from every stored record (hazard statements, signal word, pictograms), up to 30 storage pairs (incompatible pairs first), and substances that do not exist. It reports:
+
+| Metric | Meaning |
+| --- | --- |
+| Accuracy by question type | Answer carries the source's facts |
+| Hazard code recall and precision | Exactly the record's H-codes, no more, no less |
+| Answers with invented H-codes | Codes that are not in the record |
+| Model drafts rejected by verifier | How often the model tried to add an unsupported fact |
+| Fallbacks | Answers served by the deterministic path |
+| Latency p50 / p95 | Per question |
+
+Results are written to `evals/results/results.md` and `.json`.
+
+### Results
+
+Not run yet in this repository. Fetch the data, run `chemsafe eval --model <model>`, and paste the table here with the date, model and hardware.
+
+## Storage compatibility screen
+
+Substances are mapped to GHS classes from their H-codes (explosive, flammable, oxidizer, pyrophoric, water-reactive, corrosive, acutely toxic). Pairs are flagged **separate** (for example oxidizer with flammable, water-reactive with corrosive, any explosive) or **caution** (for example two corrosives, because GHS does not say which is an acid and which a base). Everything else is "no conflict found in GHS codes", which is not the same as compatible: every answer points to SDS sections 7 and 10 and to [CAMEO Chemicals](https://cameochemicals.noaa.gov).
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `src/chemsafe/pubchem.py` | PubChem PUG REST and PUG-View client, rate-limited |
+| `src/chemsafe/records.py` | Parser that picks the most authoritative classification, local JSON store |
+| `src/chemsafe/compat.py` | GHS-class storage screen |
+| `src/chemsafe/assistant.py` | Substance matching, intents, deterministic answers, model drafting and `verify()` |
+| `src/chemsafe/evals.py` | Question generation and scoring |
+| `tests/` | 26 tests on fictional substances in PubChem's JSON shape; no network or model needed |
+
+See [docs/DESIGN.md](docs/DESIGN.md) for decisions and limits.
+
+## Data and licensing
+
+Data comes from PubChem, which aggregates classifications from sources such as the EU CLP Regulation, ECHA and NITE. Each source has its own terms; check them before redistributing. Fetched records are stored in `data/records/` and are not committed.

@@ -1,0 +1,177 @@
+import json
+
+import httpx
+import pytest
+
+from chemsafe import Assistant, RecordError, RecordStore, parse_pug_view, screen, verify
+from chemsafe.cli import main
+from chemsafe.evals import build_tasks, run
+from chemsafe.llm import ChatClient
+from chemsafe.pubchem import PubChemClient
+
+from conftest import SUBSTANCES, pug_view
+
+
+def by_name(records, name):
+    return next(r for r in records if r.name == name)
+
+
+# --- parsing and storage ---------------------------------------------------
+
+def test_parser_prefers_the_eu_harmonised_source(records):
+    testium = by_name(records, "testium oxide")
+    assert testium.source_name.startswith("Regulation (EC) No 1272/2008")
+    assert testium.hazard_codes == ("H272", "H314")  # not the ECHA group's extra H302
+    assert testium.precautionary_codes == ("P210", "P280")
+    assert testium.pictograms == ("Corrosive", "Oxidizer") and testium.signal == "Danger"
+
+
+def test_parser_handles_combined_p_codes_and_missing_signal(records):
+    assert by_name(records, "aquareactine").precautionary_codes == ("P223", "P231+P232")
+    assert by_name(records, "calmium").signal is None and by_name(records, "calmium").pictograms == ()
+
+
+@pytest.mark.parametrize("payload", [{}, {"Record": {"RecordNumber": 1, "Section": []}},
+                                     {"Record": {"RecordNumber": "x"}}])
+def test_parser_rejects_records_without_ghs(payload):
+    with pytest.raises(RecordError):
+        parse_pug_view(payload, "x", "now")
+
+
+def test_store_round_trip(tmp_path, records):
+    store = RecordStore(tmp_path)
+    for record in records:
+        store.save(record)
+    assert store.load_all() == sorted(records, key=lambda r: r.cid)
+
+
+def test_pubchem_client_with_mock_transport():
+    def handler(request):
+        path = request.url.path
+        if path.lower().endswith("/name/flammol/cids/json"):
+            return httpx.Response(200, json={"IdentifierList": {"CID": [900002]}})
+        if "/synonyms/" in path:
+            return httpx.Response(200, json={"InformationList": {"Information": [{"Synonym": ["Flammol", "FL-2"]}]}})
+        if "/pug_view/" in path:
+            assert request.url.params["heading"] == "GHS Classification"
+            return httpx.Response(200, json=pug_view(900002, SUBSTANCES["flammol"][1]))
+        return httpx.Response(404)
+
+    record = PubChemClient(transport=httpx.MockTransport(handler), delay_s=0).fetch("Flammol")
+    assert record.cid == 900002 and record.name == "flammol" and record.synonyms == ("Flammol", "FL-2")
+    with pytest.raises(RecordError):
+        PubChemClient(transport=httpx.MockTransport(handler), delay_s=0).fetch("nothing")
+
+
+# --- compatibility -----------------------------------------------------------
+
+@pytest.mark.parametrize("a,b,verdict", [
+    ("testium oxide", "flammol", "separate"),        # oxidizer + flammable
+    ("boomite", "calmium", "separate"),              # explosives alone
+    ("aquareactine", "testium oxide", "separate"),   # water-reactive + corrosive, oxidizer
+    ("testium oxide", "testium oxide", "no_ghs_conflict"),
+    ("flammol", "calmium", "no_ghs_conflict"),
+])
+def test_compatibility_screen(records, a, b, verdict):
+    result = screen(by_name(records, a), by_name(records, b))
+    assert result.verdict == verdict and "SDS" in result.disclaimer
+
+
+# --- assistant -------------------------------------------------------------------
+
+def test_answers_hazards_with_codes_and_source(records):
+    answer = Assistant(records).ask("What are the hazards of testium oxide?")
+    assert answer.status == "answered" and answer.intent == "hazards"
+    assert "H272" in answer.text and "H314" in answer.text and "H302" not in answer.text
+    assert "pubchem.ncbi.nlm.nih.gov/compound/900001" in answer.text
+
+
+def test_matches_synonyms_and_longest_alias(records):
+    assert Assistant(records).find("Is test synonym flammol flammable?")[0].name == "flammol"
+
+
+def test_refuses_unknown_substances_and_single_pair(records):
+    assistant = Assistant(records)
+    assert assistant.ask("What are the hazards of unobtainium?").status == "unknown_chemical"
+    assert assistant.ask("Can flammol be stored together?").status == "need_two_chemicals"
+
+
+def test_compatibility_answer(records):
+    answer = Assistant(records).ask("Can testium oxide and flammol be stored together?")
+    assert answer.intent == "compatibility" and "Store separately" in answer.text
+
+
+class FakeLLM:
+    def __init__(self, text):
+        self.text, self.calls = text, 0
+
+    def complete(self, system, user):
+        self.calls += 1
+        assert "Use ONLY the JSON evidence" in system and "H225" in user
+        return self.text
+
+
+def test_model_answer_kept_when_verified(records):
+    llm = FakeLLM("Flammol is highly flammable (H225), irritates eyes (H319) and may cause drowsiness (H336).")
+    answer = Assistant(records, llm).ask("What are the hazards of flammol?")
+    assert answer.used_model and answer.verified and not answer.fallback and answer.text.startswith("Flammol")
+
+
+@pytest.mark.parametrize("draft", [
+    "Flammol: H225, H319, H336 and H350 (may cause cancer).",   # invented H-code
+    "Flammol shows the Health Hazard pictogram.",               # invented pictogram
+    "Use P210 and P501.",                                       # invented P-code
+])
+def test_model_answer_rejected_when_it_invents_facts(records, draft):
+    answer = Assistant(records, FakeLLM(draft)).ask("What are the hazards of flammol?")
+    assert answer.used_model and not answer.verified and answer.fallback
+    assert answer.text.startswith("flammol (CID 900002)")
+
+
+def test_verify_accepts_combined_codes_and_plain_hazard_words(records):
+    evidence = Assistant(records)._evidence("precautions", [by_name(records, "aquareactine")])
+    assert verify("Follow P223 and P231+P232. It is flammable in contact with water.", evidence)
+    assert not verify("Signal word: Warning.", evidence)
+
+
+def test_chat_client_requires_https_off_localhost():
+    with pytest.raises(ValueError):
+        ChatClient("m", "http://api.example.com/v1")
+    client = ChatClient("m", "http://localhost:11434/v1", transport=httpx.MockTransport(
+        lambda r: httpx.Response(200, json={"choices": [{"message": {"content": "hi"}}]})))
+    assert client.complete("s", "u") == "hi"
+
+
+def test_model_failure_falls_back(records):
+    client = ChatClient("m", "http://localhost:11434/v1", transport=httpx.MockTransport(lambda r: httpx.Response(500)))
+    answer = Assistant(records, client).ask("What are the hazards of flammol?")
+    assert answer.fallback and answer.text.startswith("flammol (CID 900002)")
+
+
+# --- evaluation and CLI ---------------------------------------------------------
+
+def test_deterministic_mode_scores_perfectly_on_generated_tasks(records):
+    report = run(Assistant(records), records)
+    assert report["tasks"] == len(build_tasks(records))
+    assert report["accuracy"] == 1.0 and report["answers_with_invented_codes"] == 0
+
+
+def test_evaluation_catches_a_model_that_invents_codes(records):
+    class Liar:
+        def complete(self, system, user):
+            return "Danger. H350. Wear gloves."
+
+    report = run(Assistant(records, Liar()), records)
+    assert report["model_drafts_rejected"] > 0 and report["accuracy"] == 1.0  # verifier fell back every time
+
+
+def test_cli_ask_and_eval(tmp_path, records, capsys):
+    store = RecordStore(tmp_path / "records")
+    for record in records:
+        store.save(record)
+    assert main(["--data", str(store.directory), "ask", "Which pictograms apply to boomite?"]) == 0
+    assert "Explosive" in capsys.readouterr().out
+    assert main(["--data", str(store.directory), "eval", "--out", str(tmp_path / "out")]) == 0
+    report = json.loads((tmp_path / "out" / "results.json").read_text())
+    assert report["reports"]["deterministic"]["accuracy"] == 1.0
+    assert main(["--data", str(tmp_path / "empty"), "ask", "x"]) == 2
