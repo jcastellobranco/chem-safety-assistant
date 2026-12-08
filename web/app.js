@@ -31,7 +31,15 @@ async function fetchText(path) {
 }
 
 async function startPython() {
+  // Pyodide hangs, rather than failing, when its .wasm download breaks. Download it first: a
+  // failure then shows the error and Retry, and Pyodide reuses the cached copy (cached 1 year).
+  const wasm = fetch(`${PYODIDE_URL}pyodide.asm.wasm`).then((response) => {
+    if (!response.ok) throw new Error(`pyodide.asm.wasm: HTTP ${response.status}`);
+    return response.arrayBuffer();
+  });
+  wasm.catch(() => {});  // handled by the await below; avoid an unhandled-rejection report
   if (!window.loadPyodide) await loadScript(`${PYODIDE_URL}pyodide.js`);
+  await wasm;
   const pyodide = await window.loadPyodide({ indexURL: PYODIDE_URL });
   const files = JSON.parse(await fetchText("py/manifest.json"));
   pyodide.FS.mkdirTree("/home/pyodide/chemsafe");
@@ -48,14 +56,37 @@ async function startPython() {
   };
 }
 
+const LOAD_TIMEOUT_MS = 90_000;
+
+// Pyodide can hang instead of rejecting when part of its download fails (the .wasm file, for
+// example). Treat any uncaught error during loading, or a long timeout, as a failed load.
+function loadFailure() {
+  let cleanup = () => {};
+  const promise = new Promise((_, reject) => {
+    const fail = (event) => reject(event.reason || event.error || new Error(event.message || "Load failed"));
+    const timer = setTimeout(() => reject(new Error("Timed out loading Python")), LOAD_TIMEOUT_MS);
+    window.addEventListener("unhandledrejection", fail);
+    window.addEventListener("error", fail);
+    cleanup = () => {
+      clearTimeout(timer);
+      window.removeEventListener("unhandledrejection", fail);
+      window.removeEventListener("error", fail);
+    };
+  });
+  return { promise, cleanup };
+}
+
 async function boot() {
   setState("loading");
+  const failure = loadFailure();
   try {
-    window.chemsafe = await startPython();
+    window.chemsafe = await Promise.race([startPython(), failure.promise]);
   } catch (error) {
     console.error(error);
     setState("error");
     return;
+  } finally {
+    failure.cleanup();
   }
   setState("ready");
   document.dispatchEvent(new Event("chemsafe:ready"));
@@ -93,12 +124,12 @@ function renderLabel(lab) {
   const hazards = lab.unclassified
     ? el("p", { class: "unclassified", text: "Not classified as hazardous under GHS by this source" })
     : el("ul", { class: "hazards", "aria-label": "Hazard statements" }, ...lab.hazards.map((h) =>
-        el("li", {}, h.code ? el("code", { text: h.code }) : null, h.text,
+        el("li", {}, h.code ? el("code", { text: h.code }) : null, h.code ? " " : null, h.text,
           h.share ? el("span", { class: "share", text: ` (${h.share} of notifiers)` }) : null)));
   const groups = Object.entries(lab.precautions).filter(([, items]) => items.length).map(([group, items]) =>
     el("details", {},
       el("summary", {}, GROUP_TITLES[group], el("span", { class: "count", text: String(items.length) })),
-      ...items.map((p) => el("p", { class: "precaution" }, el("code", { text: p.code }), p.text || ""))));
+      ...items.map((p) => el("p", { class: "precaution" }, el("code", { text: p.code }), " ", p.text || ""))));
   const retrieved = lab.source.retrieved_at.slice(0, 10);
   return el("article", { class: "label", "aria-label": lab.name },
     el("h2", { text: lab.name }),
@@ -147,8 +178,28 @@ function renderChips(labels) {
                      onclick: () => { removeCid(lab.cid); $("chemical-input").focus(); } }))));
 }
 
+function showFailure(error) {
+  console.error(error);
+  $("results").replaceChildren(el("p", { class: "error",
+    text: "Something went wrong showing this result. Reload the page to try again." }));
+  $("announce").textContent = "";
+}
+
+function announce(view) {
+  const names = view.labels.map((lab) => lab.name).join(" and ");
+  $("announce").textContent = !names ? "" : view.storage
+    ? `Showing ${names}. ${view.storage.heading}.` : `Showing ${names}.`;
+}
+
 function show(cids) {
-  const view = window.chemsafe.view(cids);
+  let view;
+  try {
+    view = window.chemsafe.view(cids);
+  } catch (error) {
+    showFailure(error);
+    return;
+  }
+  announce(view);
   state.picked = view.labels.map((lab) => lab.cid);
   renderChips(view.labels);
   renderResults(view);
@@ -194,7 +245,12 @@ function onInput() {
   setHint();
   if (!query.trim()) return;
   if (state.picked.length >= 2) { setHint("Remove one to compare another"); return; }
-  state.options = window.chemsafe.search(query).filter((option) => !state.picked.includes(option.cid));
+  try {
+    state.options = window.chemsafe.search(query).filter((option) => !state.picked.includes(option.cid));
+  } catch (error) {
+    showFailure(error);
+    return;
+  }
   if (!state.options.length) {
     const link = `https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(query.trim())}`;
     setHint("Not in this demo's 30 chemicals. ",

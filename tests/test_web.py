@@ -97,3 +97,9 @@ def test_label_shows_cas_separately_from_synonym():
     lab = label(by_name(load_snapshot(), "sodium hypochlorite"))
     assert lab["cas"] == "7681-52-9"
     assert lab["synonym"] == "Antiformin"
+
+
+def test_view_json_survives_non_ascii_digits():
+    boot((ROOT / "web" / "data" / "records.json").read_text(encoding="utf-8"))
+    view = json.loads(view_json("180,²"))
+    assert [lab["cid"] for lab in view["labels"]] == [180] and view["ignored"] == ["²"]

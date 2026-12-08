@@ -121,7 +121,9 @@ def search_json(query: str) -> str:
 
 
 def view_json(cids_csv: str) -> str:
-    cids = [int(p) if p.strip().isdigit() else p.strip() for p in cids_csv.split(",") if p.strip()]
+    parts = [p.strip() for p in cids_csv.split(",") if p.strip()]
+    # isascii: "²" and other Unicode digits pass isdigit() but int() rejects them.
+    cids = [int(p) if p.isascii() and p.isdigit() else p for p in parts]
     return json.dumps(_catalog.view(cids))
 
 

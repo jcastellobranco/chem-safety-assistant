@@ -103,3 +103,29 @@ def test_results_and_attribution(page, site_url):
         "Educational tool. It does not replace the Safety Data Sheet, a risk assessment or a safety professional.")
     for name in ("PubChem", "ECHA", "CLP"):
         expect(footer).to_contain_text(name)
+
+
+def test_wasm_failure_shows_retry_that_recovers(page, site_url):
+    page.route("**/*.wasm", lambda route: route.abort())
+    page.goto(site_url)
+    expect(page.locator("body")).to_have_attribute("data-state", "error", timeout=30_000)
+    page.unroute("**/*.wasm")
+    page.get_by_role("button", name="Retry").click()
+    expect(page.locator("body")).to_have_attribute("data-state", "ready", timeout=90_000)
+    assert page.evaluate("window.chemsafe.view([180]).labels[0].name") == "acetone"
+
+
+def test_python_error_after_boot_is_shown_not_blank(page, site_url):
+    ready(page, site_url)
+    page.evaluate("() => { window.chemsafe.view = () => { throw new Error('boom'); }; }")
+    page.get_by_role("button", name="Methanol", exact=True).click()
+    expect(page.locator("#results")).to_contain_text("Something went wrong")
+
+
+def test_screen_reader_text_and_short_announcement(page, site_url):
+    ready(page, site_url + "?c=23665760,222")
+    first_hazard = page.locator("article.label .hazards li").first
+    assert first_hazard.inner_text().startswith("H314 Causes")
+    assert page.locator("#results").get_attribute("aria-live") is None
+    expect(page.locator("#announce")).to_have_text(
+        "Showing sodium hypochlorite and ammonia. Store apart with caution.")
