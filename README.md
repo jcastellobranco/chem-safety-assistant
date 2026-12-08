@@ -1,5 +1,7 @@
 # Chemical Safety Assistant
 
+**[Try it in your browser →](https://jcastellobranco.github.io/chem-safety-assistant/)** Pick a chemical to see its GHS label, or two to check if they can be stored together.
+
 Answers questions about chemical hazards, pictograms, precautions and storage compatibility from **official GHS classifications in PubChem**, and cites the source. An optional language model phrases the answer, but it never supplies facts: a verifier checks every hazard code, precautionary code, pictogram and signal word against the source record and falls back to a deterministic answer when the model invents one.
 
 > Educational tool. It does not replace the Safety Data Sheet (SDS), a site risk assessment or a safety professional. Storage compatibility is a conservative screen from GHS codes, not a reactivity analysis.
@@ -46,6 +48,27 @@ chemsafe eval --model qwen2.5:7b-instruct     # compares deterministic and model
 
 Hosted endpoints work too: set `CHEMSAFE_API_KEY` and pass `--base-url https://...`.
 
+## Web page
+
+The [web page](https://jcastellobranco.github.io/chem-safety-assistant/) runs this package's own Python code in the browser with [Pyodide](https://pyodide.org), on a committed snapshot of the 30 records (`web/data/records.json`, the same data as the published results). It shows each chemical as a GHS label: official pictograms, signal word, hazard statements, and precautionary statements grouped the GHS way with their official UN GHS Rev. 10 wording. Two chemicals add the storage verdict. Links are shareable (`?c=23665760,222` is bleach and ammonia). It has no backend and no language model: answers are the deterministic ones, which carry the same facts.
+
+First load measured at about 1 s on a fast connection (cold cache, 2026-12-08); slower connections take longer while the Python runtime downloads. Accessibility: Lighthouse 100 on desktop and mobile.
+
+Run it locally:
+
+```bash
+python scripts/build_site.py && python -m http.server -d _site 8000   # then open http://localhost:8000
+```
+
+Browser tests (Playwright, real Pyodide) are opt-in:
+
+```bash
+pip install -e '.[dev,e2e]' && playwright install chromium
+pytest -m e2e tests/e2e
+```
+
+Refreshing the page's data is deliberate: `chemsafe fetch && chemsafe export`, then re-run `chemsafe eval` so the page and the results describe the same records.
+
 ## Evaluation
 
 `chemsafe eval` builds questions from every stored record (hazard statements, signal word, pictograms), up to 30 storage pairs (incompatible pairs first), substances that do not exist, and an independent gold set of 25 known-dangerous and 12 benign storage pairs. It reports:
@@ -79,7 +102,7 @@ Run on 2026-12-08: 30 substances fetched from PubChem, 121 generated questions p
 How to read it:
 
 - **Generated questions are a faithfulness check, not a quality score.** They are built from the records, so the deterministic mode scores 100% by construction. For the model they show it reproduced every code, signal word and pictogram without inventing any.
-- **The gold set is the independent check.** Pairs labelled from chemistry ([`src/chemsafe/gold.py`](src/chemsafe/gold.py): CAMEO Chemicals and standard lab storage charts), not from GHS codes. The screen misses three real hazards that GHS codes do not encode: **potassium permanganate + glycerol** (spontaneous ignition; glycerol is unclassified) and **sodium or potassium + chloroform** (alkali metal with a halocarbon). Some pairs are caught for a generic reason: bleach + ammonia is flagged as "two corrosives", not as "toxic chloramine gas".
+- **The gold set is the independent check.** Pairs labelled from chemistry ([`src/chemsafe/gold.py`](src/chemsafe/gold.py): CAMEO Chemicals and standard lab storage charts), not from GHS codes. The screen misses three real hazards that GHS codes do not encode: **potassium permanganate + glycerol** (spontaneous ignition; glycerol is unclassified) and **sodium or potassium + chloroform** (alkali metal with a halocarbon). In that run some pairs were caught for a generic reason (bleach + ammonia as "two corrosives"); a short list of well-documented dangerous pairs added since (`compat.KNOWN_PAIRS`) now names the real hazard, toxic chloramine gas.
 - **The model adds no safety; it only rephrases.** Its storage verdicts match the screen exactly because the verifier now enforces that.
 
 What running it found and fixed (before these numbers):
@@ -108,7 +131,11 @@ Substances are mapped to GHS classes from their H-codes (explosive, flammable, o
 | `src/chemsafe/assistant.py` | Substance matching, intents, deterministic answers, model drafting and `verify()` |
 | `src/chemsafe/evals.py` | Question generation and scoring |
 | `src/chemsafe/gold.py` | Storage pairs labelled from chemistry, independent of GHS codes |
-| `tests/` | 42 tests on fictional substances in PubChem's JSON shape; no network or model needed |
+| `src/chemsafe/precautions.py` | Official GHS Rev. 10 precautionary statement wording and grouping |
+| `src/chemsafe/web.py` | View data for the web page: labels, verdicts, search, examples |
+| `web/` | The static page (HTML, CSS, JS), GHS pictograms and the records snapshot |
+| `scripts/build_site.py` | Assembles `_site/` for GitHub Pages |
+| `tests/` | 95 tests on fictional substances and the committed snapshot, no network or model needed; 15 opt-in browser tests in `tests/e2e/` |
 
 See [docs/DESIGN.md](docs/DESIGN.md) for decisions and limits.
 

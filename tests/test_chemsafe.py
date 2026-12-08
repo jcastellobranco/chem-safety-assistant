@@ -8,6 +8,7 @@ from chemsafe.cli import main
 from chemsafe.evals import build_tasks, run
 from chemsafe.llm import ChatClient
 from chemsafe.pubchem import PubChemClient
+from chemsafe.records import HazardRecord
 
 from conftest import SUBSTANCES, pug_view
 
@@ -284,3 +285,37 @@ def test_verify_allows_signal_words_inside_quoted_hazard_statements(records):
 def test_verify_holds_the_model_to_the_screen_verdict(records, question, draft, ok):
     answer = Assistant(records, FakeLLM(draft)).ask(question)
     assert answer.verified is ok and answer.fallback is not ok
+
+
+def test_core_imports_without_httpx():
+    import subprocess, sys
+    code = ("import sys; sys.modules['httpx'] = None\n"
+            "import chemsafe, chemsafe.assistant, chemsafe.compat, chemsafe.records\n"
+            "print('ok')")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip() == "ok"
+
+
+def test_cli_export_writes_sorted_snapshot(tmp_path, records):
+    store = RecordStore(tmp_path / "records")
+    for record in records:
+        store.save(record)
+    out = tmp_path / "web" / "snap.json"
+    assert main(["--data", str(store.directory), "export", "--out", str(out)]) == 0
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert [d["cid"] for d in data] == sorted(r.cid for r in records)
+    assert HazardRecord.from_json(data[0]) == min(records, key=lambda r: r.cid)
+    assert main(["--data", str(tmp_path / "empty"), "export", "--out", str(out)]) == 2
+
+
+def test_screen_reasons_do_not_depend_on_hash_seed():
+    # The page re-starts Python on every visit; set iteration order must not reorder the reasons.
+    import os, subprocess, sys
+    code = ("from chemsafe.records import HazardRecord, HazardStatement as S\n"
+            "a = HazardRecord(1, 'a', 'Danger', (), (S('H314', ''), S('H272', '')), (), 's', None, 'now')\n"
+            "b = HazardRecord(2, 'b', 'Danger', (), (S('H314', ''), S('H225', '')), (), 's', None, 'now')\n"
+            "from chemsafe import screen; print(screen(a, b).reasons)")
+    outputs = {subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                              env={**os.environ, "PYTHONHASHSEED": str(seed)}).stdout for seed in range(8)}
+    assert len(outputs) == 1, outputs

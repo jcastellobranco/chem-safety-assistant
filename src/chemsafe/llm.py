@@ -8,7 +8,10 @@ import os
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
-import httpx
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # imported lazily so the core runs in a browser without httpx
+    import httpx
 
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 
@@ -41,6 +44,8 @@ class ChatClient:
 
     def complete(self, system: str, user: str) -> str:
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+        import httpx
+
         body = {"model": self.model, "temperature": 0,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         try:

@@ -30,7 +30,24 @@ RULES = {
     frozenset({"corrosive", "oxidizer"}): ("caution", "Some corrosive oxidizing acids react violently with other corrosives; check SDS section 10."),
     frozenset({"corrosive"}): ("caution", "GHS does not separate acids from bases; never store acids and bases together."),
 }
+VERDICT_HEADINGS = {"separate": "Store separately", "caution": "Store apart with caution",
+                    "no_ghs_conflict": "No conflict found in GHS codes"}
 RANK = {"separate": 2, "caution": 1, "no_ghs_conflict": 0}
+
+# Well-documented dangerous pairs that GHS codes alone do not catch (for example, GHS
+# cannot tell that bleach plus ammonia releases chloramine). Matched on record name.
+# Keep this list short and sourced from SDS section 10 / CAMEO Chemicals reactivity data.
+_HYPOCHLORITES = ("sodium hypochlorite", "calcium hypochlorite")
+_CHLORINE_RELEASING_ACIDS = ("hydrochloric acid", "sulfuric acid", "acetic acid", "nitric acid",
+                             "phosphoric acid")
+KNOWN_PAIRS: dict[frozenset[str], str] = {
+    **{frozenset({h, base}): "Hypochlorite bleach and ammonia release toxic chloramine gas."
+       for h in _HYPOCHLORITES for base in ("ammonia", "ammonium hydroxide")},
+    **{frozenset({h, acid}): "Acids can release toxic chlorine gas from hypochlorite bleach."
+       for h in _HYPOCHLORITES for acid in _CHLORINE_RELEASING_ACIDS},
+    **{frozenset({"nitric acid", fuel}): "Concentrated nitric acid reacts violently with organic solvents and can ignite or explode."
+       for fuel in ("ethanol", "methanol", "isopropanol", "acetone")},
+}
 DISCLAIMER = ("Screening from GHS codes only. Confirm with SDS sections 7 and 10 and with "
               "CAMEO Chemicals (https://cameochemicals.noaa.gov) before storing.")
 
@@ -53,14 +70,18 @@ def screen(a: HazardRecord, b: HazardRecord) -> Compatibility:
     verdict, reasons = "no_ghs_conflict", []
     if "explosive" in ca or "explosive" in cb:
         verdict, reasons = "separate", ["Explosives are stored on their own."]
-    for x in ca:
-        for y in cb:
+    for x in sorted(ca):  # sorted: set order changes between runs, the reasons must not
+        for y in sorted(cb):
             rule = RULES.get(frozenset({x, y}))
             if rule:
                 if RANK[rule[0]] > RANK[verdict]:
                     verdict = rule[0]
                 if rule[1] not in reasons:
                     reasons.append(rule[1])
+    known = KNOWN_PAIRS.get(frozenset({a.name.lower(), b.name.lower()}))
+    if known:
+        verdict = "separate"
+        reasons.insert(0, known)
     if a.cid == b.cid:
         verdict, reasons = "no_ghs_conflict", ["Same substance."]
     return Compatibility(verdict, tuple(reasons), (tuple(sorted(ca)), tuple(sorted(cb))))
