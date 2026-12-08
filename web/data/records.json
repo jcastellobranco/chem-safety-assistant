@@ -1,0 +1,1742 @@
+[
+ {
+  "cid": 174,
+  "name": "ethylene glycol",
+  "signal": "Warning",
+  "pictograms": [
+   "Irritant"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H302",
+    "text": "H302: Harmful if swallowed [Warning Acute toxicity, oral]"
+   }
+  ],
+  "precautionary_codes": [
+   "P264",
+   "P270",
+   "P301+P317",
+   "P330",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:49+00:00",
+  "synonyms": [
+   "ETHYLENE GLYCOL",
+   "107-21-1",
+   "Ethane-1,2-diol",
+   "1,2-ethanediol",
+   "glycol",
+   "monoethylene glycol",
+   "2-hydroxyethanol",
+   "1,2-Dihydroxyethane"
+  ],
+  "source_entry": "ethanediol; ethylene glycol"
+ },
+ {
+  "cid": 176,
+  "name": "acetic acid",
+  "signal": "Danger",
+  "pictograms": [
+   "Corrosive",
+   "Flammable"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H226",
+    "text": "H226: Flammable liquid and vapor [Warning Flammable liquids]"
+   },
+   {
+    "code": "H314",
+    "text": "H314: Causes severe skin burns and eye damage [Danger Skin corrosion/irritation]"
+   }
+  ],
+  "precautionary_codes": [
+   "P210",
+   "P233",
+   "P240",
+   "P241",
+   "P242",
+   "P243",
+   "P260",
+   "P264",
+   "P280",
+   "P301+P330+P331",
+   "P302+P361+P354",
+   "P303+P361+P353",
+   "P304+P340",
+   "P305+P354+P338",
+   "P316",
+   "P321",
+   "P363",
+   "P370+P378",
+   "P403+P235",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:22+00:00",
+  "synonyms": [
+   "acetic acid",
+   "ethanoic acid",
+   "64-19-7",
+   "Ethylic acid",
+   "Vinegar acid",
+   "Glacial acetic acid",
+   "Acetic acid, glacial",
+   "Acetic acid glacial"
+  ],
+  "source_entry": "acetic acid … %"
+ },
+ {
+  "cid": 180,
+  "name": "acetone",
+  "signal": "Danger",
+  "pictograms": [
+   "Flammable",
+   "Irritant"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H225",
+    "text": "H225: Highly Flammable liquid and vapor [Danger Flammable liquids]"
+   },
+   {
+    "code": "H319",
+    "text": "H319: Causes serious eye irritation [Warning Serious eye damage/eye irritation]"
+   },
+   {
+    "code": "H336",
+    "text": "H336: May cause drowsiness or dizziness [Warning Specific target organ toxicity, single exposure; Narcotic effects]"
+   }
+  ],
+  "precautionary_codes": [
+   "P210",
+   "P233",
+   "P240",
+   "P241",
+   "P242",
+   "P243",
+   "P261",
+   "P264+P265",
+   "P271",
+   "P280",
+   "P303+P361+P353",
+   "P304+P340",
+   "P305+P351+P338",
+   "P319",
+   "P337+P317",
+   "P370+P378",
+   "P403+P233",
+   "P403+P235",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:03+00:00",
+  "synonyms": [
+   "acetone",
+   "2-propanone",
+   "propanone",
+   "67-64-1",
+   "propan-2-one",
+   "Dimethyl ketone",
+   "Pyroacetic ether",
+   "Methyl ketone"
+  ],
+  "source_entry": "acetone; propan-2-one; propanone"
+ },
+ {
+  "cid": 222,
+  "name": "ammonia",
+  "signal": "Danger",
+  "pictograms": [
+   "Acute Toxic",
+   "Compressed Gas",
+   "Corrosive",
+   "Environmental Hazard"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H221",
+    "text": "H221: Flammable gas [Danger Flammable gases]"
+   },
+   {
+    "code": "H314",
+    "text": "H314: Causes severe skin burns and eye damage [Danger Skin corrosion/irritation]"
+   },
+   {
+    "code": "H331",
+    "text": "H331: Toxic if inhaled [Danger Acute toxicity, inhalation]"
+   },
+   {
+    "code": "H400",
+    "text": "H400: Very toxic to aquatic life [Warning Hazardous to the aquatic environment, acute hazard]"
+   }
+  ],
+  "precautionary_codes": [
+   "P210",
+   "P260",
+   "P261",
+   "P264",
+   "P271",
+   "P273",
+   "P280",
+   "P301+P330+P331",
+   "P302+P361+P354",
+   "P304+P340",
+   "P305+P354+P338",
+   "P316",
+   "P321",
+   "P363",
+   "P377",
+   "P381",
+   "P391",
+   "P403",
+   "P403+P233",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:30+00:00",
+  "synonyms": [
+   "ammonia",
+   "azane",
+   "7664-41-7",
+   "Ammonia gas",
+   "Nitro-sil",
+   "Ammonia anhydrous",
+   "Ammonia, anhydrous",
+   "Anhydrous ammonia"
+  ],
+  "source_entry": "ammonia, anhydrous"
+ },
+ {
+  "cid": 241,
+  "name": "benzene",
+  "signal": "Danger",
+  "pictograms": [
+   "Flammable",
+   "Health Hazard",
+   "Irritant"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H225",
+    "text": "H225: Highly Flammable liquid and vapor [Danger Flammable liquids]"
+   },
+   {
+    "code": "H304",
+    "text": "H304: May be fatal if swallowed and enters airways [Danger Aspiration hazard]"
+   },
+   {
+    "code": "H315",
+    "text": "H315: Causes skin irritation [Warning Skin corrosion/irritation]"
+   },
+   {
+    "code": "H319",
+    "text": "H319: Causes serious eye irritation [Warning Serious eye damage/eye irritation]"
+   },
+   {
+    "code": "H340",
+    "text": "H340: May cause genetic defects [Danger Germ cell mutagenicity]"
+   },
+   {
+    "code": "H350",
+    "text": "H350: May cause cancer [Danger Carcinogenicity]"
+   },
+   {
+    "code": "H372",
+    "text": "H372 **: Causes damage to organs through prolonged or repeated exposure [Danger Specific target organ toxicity, repeated exposure]"
+   }
+  ],
+  "precautionary_codes": [
+   "P203",
+   "P210",
+   "P233",
+   "P240",
+   "P241",
+   "P242",
+   "P243",
+   "P260",
+   "P264",
+   "P264+P265",
+   "P270",
+   "P280",
+   "P301+P316",
+   "P302+P352",
+   "P303+P361+P353",
+   "P305+P351+P338",
+   "P318",
+   "P319",
+   "P321",
+   "P331",
+   "P332+P317",
+   "P337+P317",
+   "P362+P364",
+   "P370+P378",
+   "P403+P235",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:13+00:00",
+  "synonyms": [
+   "benzene",
+   "benzol",
+   "71-43-2",
+   "Cyclohexatriene",
+   "benzole",
+   "Pyrobenzole",
+   "Benzine",
+   "Coal naphtha"
+  ],
+  "source_entry": "benzene"
+ },
+ {
+  "cid": 297,
+  "name": "methane",
+  "signal": "Danger",
+  "pictograms": [
+   "Compressed Gas",
+   "Flammable"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H220",
+    "text": "H220: Extremely flammable gas [Danger Flammable gases]"
+   }
+  ],
+  "precautionary_codes": [
+   "P203",
+   "P210",
+   "P222",
+   "P280",
+   "P377",
+   "P381",
+   "P403"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:47+00:00",
+  "synonyms": [
+   "methane",
+   "Marsh gas",
+   "Methyl hydride",
+   "Fire Damp",
+   "Biogas",
+   "74-82-8",
+   "R 50 (refrigerant)",
+   "metano"
+  ],
+  "source_entry": "methane"
+ },
+ {
+  "cid": 313,
+  "name": "hydrochloric acid",
+  "signal": "Danger",
+  "pictograms": [
+   "Acute Toxic",
+   "Compressed Gas",
+   "Corrosive"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H314",
+    "text": "H314: Causes severe skin burns and eye damage [Danger Skin corrosion/irritation]"
+   },
+   {
+    "code": "H331",
+    "text": "H331: Toxic if inhaled [Danger Acute toxicity, inhalation]"
+   }
+  ],
+  "precautionary_codes": [
+   "P260",
+   "P261",
+   "P264",
+   "P271",
+   "P280",
+   "P301+P330+P331",
+   "P302+P361+P354",
+   "P304+P340",
+   "P305+P354+P338",
+   "P316",
+   "P321",
+   "P363",
+   "P403+P233",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:25+00:00",
+  "synonyms": [
+   "hydrochloric acid",
+   "hydrogen chloride",
+   "7647-01-0",
+   "Muriatic acid",
+   "chlorane",
+   "Chlorohydric acid",
+   "Anhydrous hydrochloric acid",
+   "Acide chlorhydrique"
+  ],
+  "source_entry": "hydrogen chloride"
+ },
+ {
+  "cid": 402,
+  "name": "hydrogen sulfide",
+  "signal": "Danger",
+  "pictograms": [
+   "Acute Toxic",
+   "Environmental Hazard",
+   "Flammable"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H220",
+    "text": "H220: Extremely flammable gas [Danger Flammable gases]"
+   },
+   {
+    "code": "H330",
+    "text": "H330: Fatal if inhaled [Danger Acute toxicity, inhalation]"
+   },
+   {
+    "code": "H400",
+    "text": "H400: Very toxic to aquatic life [Warning Hazardous to the aquatic environment, acute hazard]"
+   }
+  ],
+  "precautionary_codes": [
+   "P203",
+   "P210",
+   "P222",
+   "P260",
+   "P271",
+   "P273",
+   "P280",
+   "P284",
+   "P304+P340",
+   "P316",
+   "P320",
+   "P377",
+   "P381",
+   "P391",
+   "P403",
+   "P403+P233",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:41+00:00",
+  "synonyms": [
+   "hydrogen sulfide",
+   "Hydrosulfuric acid",
+   "Dihydrogen sulfide",
+   "Dihydrogen monosulfide",
+   "Stink DAMP",
+   "Hydrogen sulphide",
+   "Sulfureted hydrogen",
+   "Sewer gas"
+  ],
+  "source_entry": "hydrogen sulphide, hydrogen sulfide"
+ },
+ {
+  "cid": 702,
+  "name": "ethanol",
+  "signal": "Danger",
+  "pictograms": [
+   "Flammable"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H225",
+    "text": "H225: Highly Flammable liquid and vapor [Danger Flammable liquids]"
+   }
+  ],
+  "precautionary_codes": [
+   "P210",
+   "P233",
+   "P240",
+   "P241",
+   "P242",
+   "P243",
+   "P280",
+   "P303+P361+P353",
+   "P370+P378",
+   "P403+P235",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:05+00:00",
+  "synonyms": [
+   "ethanol",
+   "ethyl alcohol",
+   "alcohol",
+   "64-17-5",
+   "grain alcohol",
+   "Methylcarbinol",
+   "Ethyl hydrate",
+   "Ethyl hydroxide"
+  ],
+  "source_entry": "ethanol; ethyl alcohol"
+ },
+ {
+  "cid": 712,
+  "name": "formaldehyde",
+  "signal": "Danger",
+  "pictograms": [
+   "Acute Toxic",
+   "Corrosive",
+   "Health Hazard"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H302",
+    "text": "H302: Harmful if swallowed [Warning Acute toxicity, oral]"
+   },
+   {
+    "code": "H314",
+    "text": "H314: Causes severe skin burns and eye damage [Danger Skin corrosion/irritation]"
+   },
+   {
+    "code": "H317",
+    "text": "H317: May cause an allergic skin reaction [Warning Sensitization, Skin]"
+   },
+   {
+    "code": "H330",
+    "text": "H330: Fatal if inhaled [Danger Acute toxicity, inhalation]"
+   },
+   {
+    "code": "H341",
+    "text": "H341: Suspected of causing genetic defects [Warning Germ cell mutagenicity]"
+   },
+   {
+    "code": "H350",
+    "text": "H350: May cause cancer [Danger Carcinogenicity]"
+   }
+  ],
+  "precautionary_codes": [
+   "P203",
+   "P260",
+   "P261",
+   "P264",
+   "P270",
+   "P271",
+   "P272",
+   "P280",
+   "P284",
+   "P301+P317",
+   "P301+P330+P331",
+   "P302+P352",
+   "P302+P361+P354",
+   "P304+P340",
+   "P305+P354+P338",
+   "P316",
+   "P318",
+   "P320",
+   "P321",
+   "P330",
+   "P333+P317",
+   "P362+P364",
+   "P363",
+   "P403+P233",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:20+00:00",
+  "synonyms": [
+   "formaldehyde",
+   "formalin",
+   "methanal",
+   "50-00-0",
+   "formol",
+   "Formic aldehyde",
+   "Methylene oxide",
+   "Oxomethane"
+  ],
+  "source_entry": "formaldehyde …%"
+ },
+ {
+  "cid": 753,
+  "name": "glycerol",
+  "signal": null,
+  "pictograms": [],
+  "hazard_statements": [],
+  "precautionary_codes": [],
+  "source_name": "European Chemicals Agency (ECHA)",
+  "source_url": "https://chem.echa.europa.eu/substance-search?searchText=200-289-5",
+  "retrieved_at": "2026-12-08T12:13:51+00:00",
+  "synonyms": [
+   "glycerol",
+   "glycerin",
+   "56-81-5",
+   "Glycerine",
+   "1,2,3-Propanetriol",
+   "Trihydroxypropane",
+   "Glycyl alcohol",
+   "Glyceritol"
+  ],
+  "source_entry": "Glycerol (EC: 200-289-5)"
+ },
+ {
+  "cid": 784,
+  "name": "hydrogen peroxide",
+  "signal": "Danger",
+  "pictograms": [
+   "Corrosive",
+   "Irritant",
+   "Oxidizer"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H271",
+    "text": "H271: May cause fire or explosion; strong Oxidizer [Danger Oxidizing liquids; Oxidizing solids]"
+   },
+   {
+    "code": "H302",
+    "text": "H302: Harmful if swallowed [Warning Acute toxicity, oral]"
+   },
+   {
+    "code": "H314",
+    "text": "H314: Causes severe skin burns and eye damage [Danger Skin corrosion/irritation]"
+   },
+   {
+    "code": "H332",
+    "text": "H332: Harmful if inhaled [Warning Acute toxicity, inhalation]"
+   }
+  ],
+  "precautionary_codes": [
+   "P210",
+   "P220",
+   "P260",
+   "P261",
+   "P264",
+   "P270",
+   "P271",
+   "P280",
+   "P283",
+   "P301+P317",
+   "P301+P330+P331",
+   "P302+P361+P354",
+   "P304+P340",
+   "P305+P354+P338",
+   "P306+P360",
+   "P316",
+   "P317",
+   "P321",
+   "P330",
+   "P363",
+   "P370+P378",
+   "P371+P380+P375",
+   "P405",
+   "P420",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:31+00:00",
+  "synonyms": [
+   "hydrogen peroxide",
+   "7722-84-1",
+   "oxydol",
+   "perhydrol",
+   "Superoxol",
+   "Interox",
+   "Hydrogen dioxide",
+   "Inhibine"
+  ],
+  "source_entry": "hydrogen peroxide solution ...%"
+ },
+ {
+  "cid": 887,
+  "name": "methanol",
+  "signal": "Danger",
+  "pictograms": [
+   "Acute Toxic",
+   "Flammable",
+   "Health Hazard"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H225",
+    "text": "H225: Highly Flammable liquid and vapor [Danger Flammable liquids]"
+   },
+   {
+    "code": "H301",
+    "text": "H301: Toxic if swallowed [Danger Acute toxicity, oral]"
+   },
+   {
+    "code": "H311",
+    "text": "H311: Toxic in contact with skin [Danger Acute toxicity, dermal]"
+   },
+   {
+    "code": "H331",
+    "text": "H331: Toxic if inhaled [Danger Acute toxicity, inhalation]"
+   },
+   {
+    "code": "H370",
+    "text": "H370 **: Causes damage to organs [Danger Specific target organ toxicity, single exposure]"
+   }
+  ],
+  "precautionary_codes": [
+   "P210",
+   "P233",
+   "P240",
+   "P241",
+   "P242",
+   "P243",
+   "P260",
+   "P261",
+   "P262",
+   "P264",
+   "P270",
+   "P271",
+   "P280",
+   "P301+P316",
+   "P302+P352",
+   "P303+P361+P353",
+   "P304+P340",
+   "P308+P316",
+   "P316",
+   "P321",
+   "P330",
+   "P361+P364",
+   "P370+P378",
+   "P403+P233",
+   "P403+P235",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:07+00:00",
+  "synonyms": [
+   "methanol",
+   "methyl alcohol",
+   "67-56-1",
+   "wood alcohol",
+   "Methylol",
+   "Wood naphtha",
+   "Methyl hydroxide",
+   "Monohydroxymethane"
+  ],
+  "source_entry": "methanol"
+ },
+ {
+  "cid": 944,
+  "name": "nitric acid",
+  "signal": "Danger",
+  "pictograms": [
+   "Acute Toxic",
+   "Corrosive",
+   "Oxidizer"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H272",
+    "text": "H272: May intensify fire; oxidizer [Danger Oxidizing liquids; Oxidizing solids]"
+   },
+   {
+    "code": "H314",
+    "text": "H314: Causes severe skin burns and eye damage [Danger Skin corrosion/irritation]"
+   },
+   {
+    "code": "H330",
+    "text": "H330: Fatal if inhaled [Danger Acute toxicity, inhalation]"
+   }
+  ],
+  "precautionary_codes": [
+   "P210",
+   "P220",
+   "P260",
+   "P264",
+   "P271",
+   "P280",
+   "P284",
+   "P301+P330+P331",
+   "P302+P361+P354",
+   "P304+P340",
+   "P305+P354+P338",
+   "P316",
+   "P320",
+   "P321",
+   "P363",
+   "P370+P378",
+   "P403+P233",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:26+00:00",
+  "synonyms": [
+   "NITRIC ACID",
+   "7697-37-2",
+   "Azotic acid",
+   "Aqua fortis",
+   "Salpetersaeure",
+   "Nital",
+   "Acidum nitricum",
+   "Nitricum acidum"
+  ],
+  "source_entry": "nitric acid ...% [C > 70 %]"
+ },
+ {
+  "cid": 996,
+  "name": "phenol",
+  "signal": "Danger",
+  "pictograms": [
+   "Acute Toxic",
+   "Corrosive",
+   "Health Hazard"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H301",
+    "text": "H301: Toxic if swallowed [Danger Acute toxicity, oral]"
+   },
+   {
+    "code": "H311",
+    "text": "H311: Toxic in contact with skin [Danger Acute toxicity, dermal]"
+   },
+   {
+    "code": "H314",
+    "text": "H314: Causes severe skin burns and eye damage [Danger Skin corrosion/irritation]"
+   },
+   {
+    "code": "H331",
+    "text": "H331: Toxic if inhaled [Danger Acute toxicity, inhalation]"
+   },
+   {
+    "code": "H341",
+    "text": "H341: Suspected of causing genetic defects [Warning Germ cell mutagenicity]"
+   },
+   {
+    "code": "H373",
+    "text": "H373 **: May causes damage to organs through prolonged or repeated exposure [Warning Specific target organ toxicity, repeated exposure]"
+   }
+  ],
+  "precautionary_codes": [
+   "P203",
+   "P260",
+   "P261",
+   "P262",
+   "P264",
+   "P270",
+   "P271",
+   "P280",
+   "P301+P316",
+   "P301+P330+P331",
+   "P302+P352",
+   "P302+P361+P354",
+   "P304+P340",
+   "P305+P354+P338",
+   "P316",
+   "P318",
+   "P319",
+   "P321",
+   "P330",
+   "P361+P364",
+   "P363",
+   "P403+P233",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:19+00:00",
+  "synonyms": [
+   "phenol",
+   "108-95-2",
+   "carbolic acid",
+   "Hydroxybenzene",
+   "Phenic acid",
+   "Oxybenzene",
+   "Benzenol",
+   "Phenylic acid"
+  ],
+  "source_entry": "phenol; carbolic acid; monohydroxybenzene; phenylalcohol"
+ },
+ {
+  "cid": 1118,
+  "name": "sulfuric acid",
+  "signal": "Danger",
+  "pictograms": [
+   "Corrosive"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H314",
+    "text": "H314: Causes severe skin burns and eye damage [Danger Skin corrosion/irritation]"
+   }
+  ],
+  "precautionary_codes": [
+   "P260",
+   "P264",
+   "P280",
+   "P301+P330+P331",
+   "P302+P361+P354",
+   "P304+P340",
+   "P305+P354+P338",
+   "P316",
+   "P321",
+   "P363",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:23+00:00",
+  "synonyms": [
+   "SULFURIC ACID",
+   "Sulphuric acid",
+   "7664-93-9",
+   "Dihydrogen sulfate",
+   "Dipping acid",
+   "Battery acid",
+   "Mattling acid",
+   "Acide sulfurique"
+  ],
+  "source_entry": "sulphuric acid ... %"
+ },
+ {
+  "cid": 1140,
+  "name": "toluene",
+  "signal": "Danger",
+  "pictograms": [
+   "Flammable",
+   "Health Hazard",
+   "Irritant"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H225",
+    "text": "H225: Highly Flammable liquid and vapor [Danger Flammable liquids]"
+   },
+   {
+    "code": "H304",
+    "text": "H304: May be fatal if swallowed and enters airways [Danger Aspiration hazard]"
+   },
+   {
+    "code": "H315",
+    "text": "H315: Causes skin irritation [Warning Skin corrosion/irritation]"
+   },
+   {
+    "code": "H336",
+    "text": "H336: May cause drowsiness or dizziness [Warning Specific target organ toxicity, single exposure; Narcotic effects]"
+   },
+   {
+    "code": "H361d",
+    "text": "H361d ***: Suspected of damaging the unborn child [Warning Reproductive toxicity]"
+   },
+   {
+    "code": "H373",
+    "text": "H373 **: May causes damage to organs through prolonged or repeated exposure [Warning Specific target organ toxicity, repeated exposure]"
+   }
+  ],
+  "precautionary_codes": [
+   "P203",
+   "P210",
+   "P233",
+   "P240",
+   "P241",
+   "P242",
+   "P243",
+   "P260",
+   "P261",
+   "P264",
+   "P271",
+   "P280",
+   "P301+P316",
+   "P302+P352",
+   "P303+P361+P353",
+   "P304+P340",
+   "P318",
+   "P319",
+   "P321",
+   "P331",
+   "P332+P317",
+   "P362+P364",
+   "P370+P378",
+   "P403+P233",
+   "P403+P235",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:10+00:00",
+  "synonyms": [
+   "toluene",
+   "methylbenzene",
+   "toluol",
+   "108-88-3",
+   "Phenylmethane",
+   "methacide",
+   "methylbenzol",
+   "antisal 1a"
+  ],
+  "source_entry": "toluene"
+ },
+ {
+  "cid": 3283,
+  "name": "diethyl ether",
+  "signal": "Danger",
+  "pictograms": [
+   "Flammable",
+   "Irritant"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H224",
+    "text": "H224: Extremely flammable liquid and vapor [Danger Flammable liquids]"
+   },
+   {
+    "code": "H302",
+    "text": "H302: Harmful if swallowed [Warning Acute toxicity, oral]"
+   },
+   {
+    "code": "H336",
+    "text": "H336: May cause drowsiness or dizziness [Warning Specific target organ toxicity, single exposure; Narcotic effects]"
+   }
+  ],
+  "precautionary_codes": [
+   "P210",
+   "P233",
+   "P240",
+   "P241",
+   "P242",
+   "P243",
+   "P261",
+   "P264",
+   "P270",
+   "P271",
+   "P280",
+   "P301+P317",
+   "P303+P361+P353",
+   "P304+P340",
+   "P319",
+   "P330",
+   "P370+P378",
+   "P403+P233",
+   "P403+P235",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:15+00:00",
+  "synonyms": [
+   "DIETHYL ETHER",
+   "ether",
+   "Ethoxyethane",
+   "Ethyl ether",
+   "Ethyl oxide",
+   "60-29-7",
+   "Pronarcol",
+   "Diethyl oxide"
+  ],
+  "source_entry": "diethyl ether; ether"
+ },
+ {
+  "cid": 3776,
+  "name": "isopropanol",
+  "signal": "Danger",
+  "pictograms": [
+   "Flammable",
+   "Irritant"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H225",
+    "text": "H225: Highly Flammable liquid and vapor [Danger Flammable liquids]"
+   },
+   {
+    "code": "H319",
+    "text": "H319: Causes serious eye irritation [Warning Serious eye damage/eye irritation]"
+   },
+   {
+    "code": "H336",
+    "text": "H336: May cause drowsiness or dizziness [Warning Specific target organ toxicity, single exposure; Narcotic effects]"
+   }
+  ],
+  "precautionary_codes": [
+   "P210",
+   "P233",
+   "P240",
+   "P241",
+   "P242",
+   "P243",
+   "P261",
+   "P264+P265",
+   "P271",
+   "P280",
+   "P303+P361+P353",
+   "P304+P340",
+   "P305+P351+P338",
+   "P319",
+   "P337+P317",
+   "P370+P378",
+   "P403+P233",
+   "P403+P235",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:08+00:00",
+  "synonyms": [
+   "Isopropyl alcohol",
+   "isopropanol",
+   "2-Propanol",
+   "Propan-2-ol",
+   "67-63-0",
+   "2-Hydroxypropane",
+   "Dimethylcarbinol",
+   "sec-Propyl alcohol"
+  ],
+  "source_entry": "propan-2-ol; isopropyl alcohol; isopropanol"
+ },
+ {
+  "cid": 5234,
+  "name": "sodium chloride",
+  "signal": "Warning",
+  "pictograms": [
+   "Irritant"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H319",
+    "text": "H319 (10.8%): Causes serious eye irritation [Warning Serious eye damage/eye irritation]"
+   }
+  ],
+  "precautionary_codes": [
+   "P264+P265",
+   "P280",
+   "P305+P351+P338",
+   "P337+P317"
+  ],
+  "source_name": "European Chemicals Agency (ECHA)",
+  "source_url": "https://chem.echa.europa.eu/substance-search?searchText=231-598-3",
+  "retrieved_at": "2026-12-08T12:13:53+00:00",
+  "synonyms": [
+   "sodium chloride",
+   "7647-14-5",
+   "Table salt",
+   "Common salt",
+   "NaCl",
+   "Sodium chloric",
+   "Dendritis",
+   "Purex"
+  ],
+  "source_entry": "Sodium chloride (EC: 231-598-3)"
+ },
+ {
+  "cid": 6212,
+  "name": "chloroform",
+  "signal": "Danger",
+  "pictograms": [
+   "Acute Toxic",
+   "Health Hazard"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H302",
+    "text": "H302: Harmful if swallowed [Warning Acute toxicity, oral]"
+   },
+   {
+    "code": "H315",
+    "text": "H315: Causes skin irritation [Warning Skin corrosion/irritation]"
+   },
+   {
+    "code": "H319",
+    "text": "H319: Causes serious eye irritation [Warning Serious eye damage/eye irritation]"
+   },
+   {
+    "code": "H331",
+    "text": "H331: Toxic if inhaled [Danger Acute toxicity, inhalation]"
+   },
+   {
+    "code": "H351",
+    "text": "H351: Suspected of causing cancer [Warning Carcinogenicity]"
+   },
+   {
+    "code": "H361d",
+    "text": "H361d: Suspected of damaging the unborn child [Warning Reproductive toxicity]"
+   },
+   {
+    "code": "H372",
+    "text": "H372: Causes damage to organs through prolonged or repeated exposure [Danger Specific target organ toxicity, repeated exposure]"
+   }
+  ],
+  "precautionary_codes": [
+   "P203",
+   "P260",
+   "P261",
+   "P264",
+   "P264+P265",
+   "P270",
+   "P271",
+   "P280",
+   "P301+P317",
+   "P302+P352",
+   "P304+P340",
+   "P305+P351+P338",
+   "P316",
+   "P318",
+   "P319",
+   "P321",
+   "P330",
+   "P332+P317",
+   "P337+P317",
+   "P362+P364",
+   "P403+P233",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:17+00:00",
+  "synonyms": [
+   "CHLOROFORM",
+   "Trichloromethane",
+   "67-66-3",
+   "Trichlormethan",
+   "Trichloroform",
+   "Formyl trichloride",
+   "Methane, trichloro-",
+   "Methenyl trichloride"
+  ],
+  "source_entry": "chloroform; trichloromethane"
+ },
+ {
+  "cid": 6334,
+  "name": "propane",
+  "signal": "Danger",
+  "pictograms": [
+   "Compressed Gas",
+   "Flammable"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H220",
+    "text": "H220: Extremely flammable gas [Danger Flammable gases]"
+   }
+  ],
+  "precautionary_codes": [
+   "P203",
+   "P210",
+   "P222",
+   "P280",
+   "P377",
+   "P381",
+   "P403"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:45+00:00",
+  "synonyms": [
+   "PROPANE",
+   "n-Propane",
+   "Dimethylmethane",
+   "74-98-6",
+   "Propyl hydride",
+   "Propyldihydride",
+   "Purifrigor p 3.5",
+   "HC 290"
+  ],
+  "source_entry": "propane"
+ },
+ {
+  "cid": 8058,
+  "name": "hexane",
+  "signal": "Danger",
+  "pictograms": [
+   "Environmental Hazard",
+   "Flammable",
+   "Health Hazard",
+   "Irritant"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H225",
+    "text": "H225: Highly Flammable liquid and vapor [Danger Flammable liquids]"
+   },
+   {
+    "code": "H304",
+    "text": "H304: May be fatal if swallowed and enters airways [Danger Aspiration hazard]"
+   },
+   {
+    "code": "H315",
+    "text": "H315: Causes skin irritation [Warning Skin corrosion/irritation]"
+   },
+   {
+    "code": "H336",
+    "text": "H336: May cause drowsiness or dizziness [Warning Specific target organ toxicity, single exposure; Narcotic effects]"
+   },
+   {
+    "code": "H361f",
+    "text": "H361f ***: Suspected of damaging fertility [Warning Reproductive toxicity]"
+   },
+   {
+    "code": "H372",
+    "text": "H372: Causes damage to organs through prolonged or repeated exposure [Danger Specific target organ toxicity, repeated exposure]"
+   },
+   {
+    "code": "H411",
+    "text": "H411: Toxic to aquatic life with long lasting effects [Hazardous to the aquatic environment, long-term hazard]"
+   }
+  ],
+  "precautionary_codes": [
+   "P203",
+   "P210",
+   "P233",
+   "P240",
+   "P241",
+   "P242",
+   "P243",
+   "P260",
+   "P261",
+   "P264",
+   "P270",
+   "P271",
+   "P273",
+   "P280",
+   "P301+P316",
+   "P302+P352",
+   "P303+P361+P353",
+   "P304+P340",
+   "P318",
+   "P319",
+   "P321",
+   "P331",
+   "P332+P317",
+   "P362+P364",
+   "P370+P378",
+   "P391",
+   "P403+P233",
+   "P403+P235",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:12+00:00",
+  "synonyms": [
+   "HEXANE",
+   "n-Hexane",
+   "110-54-3",
+   "Skellysolve B",
+   "Esani",
+   "Gettysolve-B",
+   "Hexyl hydride",
+   "Dipropyl"
+  ],
+  "source_entry": "n-hexane"
+ },
+ {
+  "cid": 14798,
+  "name": "sodium hydroxide",
+  "signal": "Danger",
+  "pictograms": [
+   "Corrosive"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H314",
+    "text": "H314: Causes severe skin burns and eye damage [Danger Skin corrosion/irritation]"
+   }
+  ],
+  "precautionary_codes": [
+   "P260",
+   "P264",
+   "P280",
+   "P301+P330+P331",
+   "P302+P361+P354",
+   "P304+P340",
+   "P305+P354+P338",
+   "P316",
+   "P321",
+   "P363",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:28+00:00",
+  "synonyms": [
+   "SODIUM HYDROXIDE",
+   "Caustic soda",
+   "1310-73-2",
+   "Sodium hydrate",
+   "Aetznatron",
+   "Soda lye",
+   "White caustic",
+   "Soda, caustic"
+  ],
+  "source_entry": "sodium hydroxide; caustic soda"
+ },
+ {
+  "cid": 22985,
+  "name": "ammonium nitrate",
+  "signal": "Danger",
+  "pictograms": [
+   "Irritant",
+   "Oxidizer"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H272",
+    "text": "H272 (94.2%): May intensify fire; oxidizer [Danger Oxidizing liquids; Oxidizing solids]"
+   },
+   {
+    "code": "H319",
+    "text": "H319 (95.5%): Causes serious eye irritation [Warning Serious eye damage/eye irritation]"
+   },
+   {
+    "code": "H335",
+    "text": "H335 (10.2%): May cause respiratory irritation [Warning Specific target organ toxicity, single exposure; Respiratory tract irritation]"
+   }
+  ],
+  "precautionary_codes": [
+   "P210",
+   "P220",
+   "P261",
+   "P264+P265",
+   "P271",
+   "P280",
+   "P304+P340",
+   "P305+P351+P338",
+   "P319",
+   "P337+P317",
+   "P370+P378",
+   "P403+P233",
+   "P405",
+   "P501"
+  ],
+  "source_name": "European Chemicals Agency (ECHA)",
+  "source_url": "https://chem.echa.europa.eu/substance-search?searchText=229-347-8",
+  "retrieved_at": "2026-12-08T12:13:36+00:00",
+  "synonyms": [
+   "AMMONIUM NITRATE",
+   "6484-52-2",
+   "Norway saltpeter",
+   "Ammonium nitricum",
+   "Nitram",
+   "Ammonium saltpeter",
+   "Nitrate of ammonia",
+   "Nitrato amonico"
+  ],
+  "source_entry": "Ammonium nitrate (EC: 229-347-8)"
+ },
+ {
+  "cid": 24526,
+  "name": "chlorine",
+  "signal": "Danger",
+  "pictograms": [
+   "Acute Toxic",
+   "Compressed Gas",
+   "Environmental Hazard",
+   "Oxidizer"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H270",
+    "text": "H270: May cause or intensify fire; oxidizer [Danger Oxidizing gases]"
+   },
+   {
+    "code": "H315",
+    "text": "H315: Causes skin irritation [Warning Skin corrosion/irritation]"
+   },
+   {
+    "code": "H319",
+    "text": "H319: Causes serious eye irritation [Warning Serious eye damage/eye irritation]"
+   },
+   {
+    "code": "H331",
+    "text": "H331: Toxic if inhaled [Danger Acute toxicity, inhalation]"
+   },
+   {
+    "code": "H335",
+    "text": "H335: May cause respiratory irritation [Warning Specific target organ toxicity, single exposure; Respiratory tract irritation]"
+   },
+   {
+    "code": "H400",
+    "text": "H400: Very toxic to aquatic life [Warning Hazardous to the aquatic environment, acute hazard]"
+   }
+  ],
+  "precautionary_codes": [
+   "P220",
+   "P244",
+   "P261",
+   "P264",
+   "P264+P265",
+   "P271",
+   "P273",
+   "P280",
+   "P302+P352",
+   "P304+P340",
+   "P305+P351+P338",
+   "P316",
+   "P319",
+   "P321",
+   "P332+P317",
+   "P337+P317",
+   "P362+P364",
+   "P370+P376",
+   "P391",
+   "P403",
+   "P403+P233",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:43+00:00",
+  "synonyms": [
+   "CHLORINE",
+   "Molecular chlorine",
+   "7782-50-5",
+   "dichlorine",
+   "Bertholite",
+   "Chlorine gas",
+   "Chlorinum",
+   "Chloor"
+  ],
+  "source_entry": "chlorine"
+ },
+ {
+  "cid": 516875,
+  "name": "potassium permanganate",
+  "signal": "Danger",
+  "pictograms": [
+   "Environmental Hazard",
+   "Health Hazard",
+   "Irritant",
+   "Oxidizer"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H272",
+    "text": "H272: May intensify fire; oxidizer [Danger Oxidizing liquids; Oxidizing solids]"
+   },
+   {
+    "code": "H302",
+    "text": "H302: Harmful if swallowed [Warning Acute toxicity, oral]"
+   },
+   {
+    "code": "H361d",
+    "text": "H361d: Suspected of damaging the unborn child [Warning Reproductive toxicity]"
+   },
+   {
+    "code": "H400",
+    "text": "H400: Very toxic to aquatic life [Warning Hazardous to the aquatic environment, acute hazard]"
+   },
+   {
+    "code": "H410",
+    "text": "H410: Very toxic to aquatic life with long lasting effects [Warning Hazardous to the aquatic environment, long-term hazard]"
+   }
+  ],
+  "precautionary_codes": [
+   "P203",
+   "P210",
+   "P220",
+   "P264",
+   "P270",
+   "P273",
+   "P280",
+   "P301+P317",
+   "P318",
+   "P330",
+   "P370+P378",
+   "P391",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:34+00:00",
+  "synonyms": [
+   "POTASSIUM PERMANGANATE",
+   "7722-64-7",
+   "Chameleon mineral",
+   "Condy's crystals",
+   "Permanganate of potash",
+   "Argucide",
+   "Cairox",
+   "Insta-perm"
+  ],
+  "source_entry": "potassium permanganate"
+ },
+ {
+  "cid": 5360545,
+  "name": "sodium",
+  "signal": "Danger",
+  "pictograms": [
+   "Corrosive",
+   "Flammable"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H260",
+    "text": "H260: In contact with water releases flammable gases which may ignite spontaneously [Danger Substances and mixtures which in contact with water, emit flammable gases]"
+   },
+   {
+    "code": "H314",
+    "text": "H314: Causes severe skin burns and eye damage [Danger Skin corrosion/irritation]"
+   }
+  ],
+  "precautionary_codes": [
+   "P223",
+   "P231+P232",
+   "P260",
+   "P264",
+   "P280",
+   "P301+P330+P331",
+   "P302+P335+P334",
+   "P302+P361+P354",
+   "P304+P340",
+   "P305+P354+P338",
+   "P316",
+   "P321",
+   "P363",
+   "P370+P378",
+   "P402+P404",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:38+00:00",
+  "synonyms": [
+   "SODIUM",
+   "7440-23-5",
+   "Natrium",
+   "sodium atom",
+   "Sodium metal",
+   "Sodio",
+   "Ion Level, Sodium",
+   "Level, Sodium Ion"
+  ],
+  "source_entry": "sodium"
+ },
+ {
+  "cid": 5462222,
+  "name": "potassium",
+  "signal": "Danger",
+  "pictograms": [
+   "Corrosive",
+   "Flammable"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H260",
+    "text": "H260: In contact with water releases flammable gases which may ignite spontaneously [Danger Substances and mixtures which in contact with water, emit flammable gases]"
+   },
+   {
+    "code": "H314",
+    "text": "H314: Causes severe skin burns and eye damage [Danger Skin corrosion/irritation]"
+   }
+  ],
+  "precautionary_codes": [
+   "P223",
+   "P231+P232",
+   "P260",
+   "P264",
+   "P280",
+   "P301+P330+P331",
+   "P302+P335+P334",
+   "P302+P361+P354",
+   "P304+P340",
+   "P305+P354+P338",
+   "P316",
+   "P321",
+   "P363",
+   "P370+P378",
+   "P402+P404",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:39+00:00",
+  "synonyms": [
+   "POTASSIUM",
+   "7440-09-7",
+   "Kalium",
+   "Potassium, metal",
+   "Potassium, elemental",
+   "Potassium metal",
+   "Potassium (NOS)",
+   "CHEBI:26216"
+  ],
+  "source_entry": "potassium"
+ },
+ {
+  "cid": 23665760,
+  "name": "sodium hypochlorite",
+  "signal": "Danger",
+  "pictograms": [
+   "Corrosive",
+   "Environmental Hazard"
+  ],
+  "hazard_statements": [
+   {
+    "code": "H314",
+    "text": "H314: Causes severe skin burns and eye damage [Danger Skin corrosion/irritation]"
+   },
+   {
+    "code": "H318",
+    "text": "H318: Causes serious eye damage [Danger Serious eye damage/eye irritation]"
+   },
+   {
+    "code": "H400",
+    "text": "H400: Very toxic to aquatic life [Warning Hazardous to the aquatic environment, acute hazard]"
+   },
+   {
+    "code": "H410",
+    "text": "H410: Very toxic to aquatic life with long lasting effects [Warning Hazardous to the aquatic environment, long-term hazard]"
+   }
+  ],
+  "precautionary_codes": [
+   "P260",
+   "P264",
+   "P264+P265",
+   "P273",
+   "P280",
+   "P301+P330+P331",
+   "P302+P361+P354",
+   "P304+P340",
+   "P305+P354+P338",
+   "P316",
+   "P317",
+   "P321",
+   "P363",
+   "P391",
+   "P405",
+   "P501"
+  ],
+  "source_name": "Regulation (EC) No 1272/2008 of the European Parliament and of the Council",
+  "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj",
+  "retrieved_at": "2026-12-08T12:13:33+00:00",
+  "synonyms": [
+   "SODIUM HYPOCHLORITE",
+   "7681-52-9",
+   "Antiformin",
+   "Clorox",
+   "Sodium oxychloride",
+   "Household bleach",
+   "Hypochlorous acid, sodium salt",
+   "Chlorox"
+  ],
+  "source_entry": "sodium hypochlorite, solution ... % Cl active"
+ }
+]

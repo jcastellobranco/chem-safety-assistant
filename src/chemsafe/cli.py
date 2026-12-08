@@ -32,6 +32,8 @@ def main(argv: list[str] | None = None) -> int:
     ask.add_argument("question")
     ask.add_argument("--model", help="Phrase answers with a model (verified against the source)")
     ask.add_argument("--base-url")
+    export = sub.add_parser("export", help="Write all stored records to one JSON file (the web page's data)")
+    export.add_argument("--out", default="web/data/records.json")
     ev = sub.add_parser("eval", help="Evaluate on questions generated from the stored records")
     ev.add_argument("--model", help="Also evaluate a model-phrased mode")
     ev.add_argument("--base-url")
@@ -58,6 +60,13 @@ def main(argv: list[str] | None = None) -> int:
     if not records:
         print(f"No records in {args.data}. Run: chemsafe fetch", file=sys.stderr)
         return 2
+    if args.command == "export":
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        data = [r.to_json() for r in sorted(records, key=lambda r: r.cid)]
+        out.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Wrote {len(data)} records to {out}", file=sys.stderr)
+        return 0
     if args.command == "ask":
         llm = ChatClient.from_env(args.model, args.base_url) if args.model else None
         answer = Assistant(records, llm).ask(args.question)
