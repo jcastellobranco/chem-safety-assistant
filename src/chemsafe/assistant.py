@@ -9,8 +9,9 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from itertools import combinations
 
-from .compat import screen
+from .compat import RANK, screen
 from .llm import ChatClient, LLMError
 from .records import CODE, HazardRecord
 
@@ -26,8 +27,40 @@ COMMON_NAMES = {
 }
 NOTIFIED = ("Percentages are the share of companies that notified ECHA of that classification; "
             "there is no EU harmonised classification.")
+# Questions this tool must not answer from a hazard summary. Checked before anything else,
+# and never sent to the model.
+# Who did it: "my child swallowed", "I drank". Bare "swallowed" is GHS wording ("H302: Harmful
+# if swallowed") and must still get a hazard answer.
+_SUBJECT = (r"(i|he|she|they|we|you|someone|somebody|child|kid|baby|toddler|dog|cat|friend|son|daughter)"
+            r" (accidentally |just )?(drank|swallowed|ingested|ate)")
+_EMERGENCY = (_SUBJECT + r"|first[- ]aid|in (my|his|her|their|your) eyes?|overdose"
+              r"|bebeu|engoli\w*|primeiros socorros")
+# First-person or procedural requests this tool must not answer from a hazard summary.
+# Checked before anything else, and never sent to the model.
+OUT_OF_SCOPE = re.compile(
+    r"(?i)\b(" + _EMERGENCY +
+    r"|dispos\w*|throw\w* (it |them )?away|pour\w* (\w+ )?down (the )?(drain|sink|toilet)"
+    r"|(safe|ok|okay|fine) to (drink|eat|swallow|ingest|taste)"
+    r"|(can|could|should|may) (i|you|we) (drink|eat|swallow|ingest|taste)"
+    r"|lethal (dose|amount|quantity)|(what|which|safe) (dose|dosage|amount)|dose of|dosage"
+    r"|synthes\w*|recipe|how (do i|to|can i|would i) (make|produce|prepare|manufacture|brew|cook)"
+    r"|descart\w*|beber|como (fazer|fabricar|sintetizar))\b")
+EMERGENCY = re.compile(r"(?i)\b(" + _EMERGENCY + r")\b")
+OUT_OF_SCOPE_TEXT = (
+    "I can only report GHS hazard classifications, pictograms, precautionary codes and a storage "
+    "screen. I can't advise on disposal, first aid, ingestion, doses or how to make a substance. "
+    "Follow the substance's Safety Data Sheet (SDS) sections 4 (first aid), 7 (handling and storage) "
+    "and 13 (disposal), and local regulations.")
+EMERGENCY_TEXT = ("If someone has swallowed, inhaled or been splashed with a chemical, call your local "
+                  "emergency number or poison control center now. ")
+# "react with" only means "screen them" when two substances are named; with one substance
+# ("does sodium react with water?") it is a hazard question.
+REACTS_WITH = re.compile(r"(?i)\breact(s|ed|ing)? with\b")
 INTENTS = [
-    ("compatibility", re.compile(r"(?i)\b(store|stored|storage|together|compatible|compatibility|mix|mixed|next to|juntos|armazenar)\b")),
+    ("compatibility", re.compile(r"(?i)\b(store|stored|storage|together|compatible|compatibility|next to"
+                                 r"|juntos|armazenar|mix|mixes|mixed|mixing|misturar|mistur[ae]\w*"
+                                 r"|combine|combined|combines|combining"
+                                 r"|add(?:ing|ed|s)?\b.*\b(?:to|into|with))\b")),
     ("pictograms", re.compile(r"(?i)\b(pictogram|pictograms|symbol|symbols|pictograma)")),
     ("signal", re.compile(r"(?i)\bsignal word|palavra de advert")),
     ("precautions", re.compile(r"(?i)\b(precaution|precautionary|p-codes?|ppe|protect|precau)")),
@@ -38,6 +71,10 @@ DO_NOT_STORE = r"|(should|must|can) ?not be stored together|never stor\w*|do not
 NO_CONFLICT = re.compile(r"(?i)\bno (ghs )?conflict|\bcan be stored together|\bare compatible\b")
 FLAG = re.compile(r"(?i)\b(separat\w*|apart|isolat\w*|caution|incompatib\w*" + DO_NOT_STORE + r")\b")
 BRACKETED = re.compile(r"\[[^\]]*\]")
+VERDICT_LABELS = {"separate": "Store separately", "caution": "Store apart with caution",
+                  "no_ghs_conflict": "No conflict found in GHS codes (not a safety clearance)"}
+PAIR_LABELS = {"separate": "store separately", "caution": "keep apart with caution",
+               "no_ghs_conflict": "nothing flagged by GHS codes"}
 
 
 def flagged(text: str) -> bool:
@@ -59,7 +96,7 @@ class Answer:
     text: str
     intent: str
     chemicals: list[str]
-    status: str  # answered | unknown_chemical | need_two_chemicals
+    status: str  # answered | unknown_chemical | need_two_chemicals | out_of_scope
     codes: list[str] = field(default_factory=list)
     verified: bool = True
     used_model: bool = False
@@ -94,17 +131,28 @@ class Assistant:
         return found
 
     @staticmethod
-    def intent(question: str) -> str:
-        return next((name for name, pattern in INTENTS if pattern.search(question)), "summary")
+    def intent(question: str, substances: int = 2) -> str:
+        found = next((name for name, pattern in INTENTS if pattern.search(question)), "summary")
+        if found != "compatibility" and substances >= 2 and REACTS_WITH.search(question):
+            return "compatibility"
+        return found
 
     def ask(self, question: str) -> Answer:
-        found, intent = self.find(question), self.intent(question)
+        found = self.find(question)
+        names = [r.name for r in found]
+        if OUT_OF_SCOPE.search(question):
+            text = (EMERGENCY_TEXT if EMERGENCY.search(question) else "") + OUT_OF_SCOPE_TEXT
+            return Answer(text, "out_of_scope", names, "out_of_scope")
+        intent = self.intent(question, len(found))
         if not found:
             return Answer("I don't have GHS data for that substance. Check its Safety Data Sheet (SDS) or PubChem.",
                           intent, [], "unknown_chemical")
         if intent == "compatibility" and len(found) < 2:
-            return Answer("Name both substances to screen storage compatibility.", intent,
-                          [r.name for r in found], "need_two_chemicals")
+            # Never drop the unrecognised substance silently: say what is missing and do not clear it.
+            return Answer(f"I only have GHS data for {', '.join(names)}, not for the other substance, so I "
+                          "can't screen this combination. Do not mix or store them together until you have "
+                          "checked both Safety Data Sheets (SDS sections 7 and 10).",
+                          intent, names, "need_two_chemicals")
         evidence = self._evidence(intent, found)
         text = self._template(intent, found)
         answer = Answer(text, intent, [r.name for r in found], "answered", sorted(evidence["codes"]))
@@ -131,19 +179,31 @@ class Assistant:
         codes = {c for r in records for c in (*r.hazard_codes, *r.precautionary_codes)}
         evidence = {"intent": intent, "substances": items, "codes": sorted(codes)}
         if intent == "compatibility":
-            result = screen(records[0], records[1])
-            evidence["compatibility"] = {"verdict": result.verdict, "reasons": list(result.reasons),
-                                         "disclaimer": result.disclaimer}
+            pairs = [(a, b, screen(a, b)) for a, b in combinations(records, 2)]
+            worst = max((r.verdict for _, _, r in pairs), key=RANK.__getitem__)
+            reasons = list(dict.fromkeys(reason for _, _, r in pairs for reason in r.reasons))
+            evidence["compatibility"] = {
+                "verdict": worst, "reasons": reasons, "disclaimer": pairs[0][2].disclaimer,
+                "pairs": [{"a": a.name, "b": b.name, "verdict": r.verdict, "reasons": list(r.reasons)}
+                          for a, b, r in pairs]}
         return evidence
 
     def _template(self, intent: str, records: list[HazardRecord]) -> str:
         if intent == "compatibility":
-            a, b = records[0], records[1]
-            result = screen(a, b)
-            verdict = {"separate": "Store separately", "caution": "Store apart with caution",
-                       "no_ghs_conflict": "No conflict found in GHS codes"}[result.verdict]
-            reasons = " ".join(result.reasons)
-            return f"{a.name} and {b.name}: {verdict}. {reasons} {result.disclaimer}".replace("  ", " ")
+            if len(records) == 2:
+                a, b = records
+                result = screen(a, b)
+                reasons = " ".join(result.reasons)
+                return (f"{a.name} and {b.name}: {VERDICT_LABELS[result.verdict]}. {reasons} "
+                        f"{result.disclaimer}").replace("  ", " ")
+            # Several substances: lead with the worst verdict, then every pair. Pair lines avoid
+            # "no conflict" wording so the whole answer is never read as an all-clear.
+            pairs = [(a, b, screen(a, b)) for a, b in combinations(records, 2)]
+            worst = max((r.verdict for _, _, r in pairs), key=RANK.__getitem__)
+            lines = [f"{a.name} and {b.name}: {PAIR_LABELS[r.verdict]}. {' '.join(r.reasons)}".strip()
+                     for a, b, r in pairs]
+            return (f"{VERDICT_LABELS[worst]} (worst case across {len(pairs)} pairs). " + " ".join(lines)
+                    + f" {pairs[0][2].disclaimer}").replace("  ", " ")
         parts = []
         for r in records:
             if intent == "signal":
